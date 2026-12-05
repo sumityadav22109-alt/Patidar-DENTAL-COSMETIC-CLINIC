@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f7f2" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Clinic Admin | Patidar Dental Clinic</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <script type="module" src="admin.js"></script>
+  </head>
+  <body class="admin-page">
+    <header class="admin-header">
+      <div class="container admin-header-inner">
+        <a class="brand" href="index.html" aria-label="Patidar Dental Clinic home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M24 7c-5.8-4.1-14.2-.5-14.2 7.8 0 8.5 4.1 24.7 9 24.7 3.2 0 2.8-10.2 5.2-10.2s2 10.2 5.2 10.2c4.9 0 9-16.2 9-24.7C38.2 6.5 29.8 2.9 24 7Z" fill="currentColor"/>
+              <path d="M24 12v12m-6-6h12" stroke="#F8F7F2" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-copy"><strong>Patidar</strong><span>CLINIC ADMIN</span></span>
+        </a>
+        <a class="back-link" href="index.html">← <span>Back to website</span></a>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <section class="admin-intro">
+        <p class="eyebrow"><span class="eyebrow-line"></span>PRIVATE DASHBOARD</p>
+        <h1>Clinic <em>insights.</em></h1>
+        <p>Review anonymous FAQ activity from your website. Only the authorized clinic admin can view or remove records.</p>
+      </section>
+
+      <section class="admin-login-card" id="login-view">
+        <div class="login-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M9 14V10a7 7 0 0 1 14 0v4m-16 0h18v14H7V14Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="21" r="1.5" fill="currentColor"/><path d="M16 22.5V25" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <h2>Admin sign in</h2>
+        <p>Continue with the authorized Google account to view clinic FAQ activity.</p>
+        <button class="button" id="google-sign-in" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="#4285F4" d="M19.6 10.23c0-.68-.06-1.36-.18-2.02H10v3.83h5.39a4.62 4.62 0 0 1-2 3.03v2.48h3.23c1.9-1.75 2.98-4.33 2.98-7.32Z"/><path fill="#34A853" d="M10 20c2.7 0 4.97-.9 6.63-2.45l-3.23-2.48c-.9.6-2.05.95-3.4.95-2.6 0-4.8-1.76-5.6-4.12H1.06v2.55A10 10 0 0 0 10 20Z"/><path fill="#FBBC05" d="M4.4 11.9a6 6 0 0 1 0-3.8V5.55H1.06a10 10 0 0 0 0 8.9L4.4 11.9Z"/><path fill="#EA4335" d="M10 3.98c1.47 0 2.78.5 3.82 1.5l2.86-2.86C14.96 1.02 12.7 0 10 0a10 10 0 0 0-8.94 5.55L4.4 8.1C5.2 5.74 7.4 3.98 10 3.98Z"/></svg>
+          <span>Sign in with Google</span>
+        </button>
+        <p class="admin-status" id="auth-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="dashboard-view" hidden>
+        <div class="dashboard-bar">
+          <div>
+            <p class="signed-in-label">SIGNED IN AS</p>
+            <p class="signed-in-email" id="admin-identity"></p>
+          </div>
+          <div class="dashboard-actions">
+            <button class="button button-outline" id="refresh-events" type="button">Refresh</button>
+            <button class="button button-outline" id="export-events" type="button">Export CSV</button>
+            <button class="sign-out-button" id="sign-out" type="button">Sign out</button>
+          </div>
+        </div>
+
+        <p class="admin-status dashboard-status" id="dashboard-status" role="status" aria-live="polite"></p>
+
+        <div class="stat-grid" aria-label="FAQ activity summary">
+          <article class="stat-card">
+            <span class="stat-label">TOTAL FAQ EVENTS</span>
+            <strong id="total-events">—</strong>
+            <span class="stat-caption">All recorded selections</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">TODAY</span>
+            <strong id="today-events">—</strong>
+            <span class="stat-caption">Selections today</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">MOST ASKED</span>
+            <strong class="stat-topic" id="top-question">—</strong>
+            <span class="stat-caption">Most selected FAQ</span>
+          </article>
+        </div>
+
+        <section class="activity-card" aria-labelledby="activity-title">
+          <div class="activity-header">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span>WEBSITE ACTIVITY</p>
+              <h2 id="activity-title">FAQ selections</h2>
+            </div>
+            <p class="activity-note">No visitor messages or personal details are stored.</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>QUESTION</th><th>LANGUAGE</th><th>TIME</th><th><span class="sr-only">Actions</span></th></tr>
+              </thead>
+              <tbody id="events-table">
+                <tr><td class="empty-state" colspan="4">Sign in to load activity.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-footer" id="table-count">Activity is private to the authorized admin.</p>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
