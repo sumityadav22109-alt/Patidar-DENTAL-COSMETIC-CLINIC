@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /staff.html
+Disallow: /api/
+
+Sitemap: https://patidar-dental-cosmetic-clinic.vercel.app/sitemap.xml

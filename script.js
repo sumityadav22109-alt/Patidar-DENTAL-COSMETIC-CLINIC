@@ -1,3 +1,5 @@
+import { siteConfig } from "./site-config.js";
+
 const languageButton = document.querySelector(".language-toggle");
 const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector(".navigation");
@@ -11,39 +13,61 @@ const bookingStatus = document.querySelector("#booking-status");
 const bookingSubmit = document.querySelector("#booking-submit");
 const appointmentTimeInput = document.querySelector("#booking-time");
 const phoneInput = document.querySelector("#booking-phone");
-const firebaseDatabaseUrl =
-  "https://dential-website-default-rtdb.asia-southeast1.firebasedatabase.app";
+const bookingInputs = {
+  name: document.querySelector("#booking-name"),
+  email: document.querySelector("#booking-email"),
+  phone: phoneInput,
+  reason: document.querySelector("#booking-reason"),
+  appointmentAt: appointmentTimeInput,
+  consent: document.querySelector("#booking-consent"),
+};
 const maxChatMessages = 41;
 
-let currentLanguage = "en";
+let currentLanguage = siteConfig.settings.defaultLanguage;
 let pendingSaves = 0;
 let saveFailedDuringPendingRequests = false;
 
-const faqAnswers = {
-  location: {
-    en: "We’re at A -17, Silicon City, Indore, Madhya Pradesh 452012, located in Apna Sweets. Use the directions link below to find us.",
-    hi: "हमारा पता है A -17, सिलिकॉन सिटी, इंदौर, मध्य प्रदेश 452012 — अपना स्वीट्स में। रास्ता देखने के लिए नीचे दिए लिंक का उपयोग करें।",
+const validationMessages = {
+  name: {
+    en: "Enter your name (at least 2 characters).",
+    hi: "अपना नाम दर्ज करें (कम से कम 2 अक्षर)।",
   },
-  hours: {
-    en: "The clinic listing says open and closes at 9:30 PM. Please call to confirm today’s hours.",
-    hi: "क्लिनिक की लिस्टिंग के अनुसार यह खुला है और रात 9:30 बजे बंद होता है। आज का समय पक्का करने के लिए कृपया कॉल करें।",
+  email: {
+    en: "Enter a valid email address, or leave this optional field blank.",
+    hi: "सही ईमेल पता दर्ज करें या इस वैकल्पिक फ़ील्ड को खाली छोड़ें।",
   },
-  appointment: {
-    en: "Use the booking form on this page to request a time. The clinic will contact you to confirm. You can also call 099933 50183.",
-    hi: "समय का अनुरोध करने के लिए इस पृष्ठ पर बुकिंग फ़ॉर्म भरें। क्लिनिक पुष्टि के लिए आपसे संपर्क करेगा। आप 099933 50183 पर कॉल भी कर सकते हैं।",
+  phone: {
+    en: "Enter a valid 10-digit Indian mobile number.",
+    hi: "सही 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
   },
-  services: {
-    en: "The clinic is listed as a multi-speciality dental clinic and cosmetic dentist. Please call to ask about a specific service.",
-    hi: "क्लिनिक की लिस्टिंग में इसे मल्टी-स्पेशलिटी डेंटल क्लिनिक और कॉस्मेटिक डेंटिस्ट बताया गया है। किसी विशेष सेवा की जानकारी के लिए कॉल करें।",
+  reason: {
+    en: "Choose a reason for your visit.",
+    hi: "अपनी मुलाक़ात का कारण चुनें।",
+  },
+  appointmentAt: {
+    en: "Choose a future date and time.",
+    hi: "भविष्य की तारीख और समय चुनें।",
+  },
+  consent: {
+    en: "Please agree before sending your request.",
+    hi: "अनुरोध भेजने से पहले कृपया सहमति दें।",
   },
 };
+
+function setBilingualText(element, english, hindi) {
+  element.dataset.en = english;
+  element.dataset.hi = hindi;
+  element.textContent = currentLanguage === "hi" ? hindi : english;
+}
 
 function setChatOpen(isOpen) {
   chatPanel.hidden = !isOpen;
   chatToggle.setAttribute("aria-expanded", String(isOpen));
   chatToggle.setAttribute(
     "aria-label",
-    isOpen ? "Close clinic FAQ chat" : "Open clinic FAQ chat",
+    currentLanguage === "hi"
+      ? `हमसे चैट करें — क्लिनिक FAQ चैट ${isOpen ? "बंद" : "खोलें"}`
+      : `Chat with us — ${isOpen ? "Close" : "Open"} clinic FAQ chat`,
   );
   if (isOpen) {
     const firstAvailableQuestion = chatPanel.querySelector(".chat-questions button:not(:disabled)");
@@ -56,8 +80,7 @@ function setChatOpen(isOpen) {
 function addChatMessage(text, language, className) {
   const message = document.createElement("p");
   message.className = `chat-bubble ${className}`;
-  message.dataset.en = text.en;
-  message.dataset.hi = text.hi;
+  setBilingualText(message, text.en, text.hi);
   message.textContent = text[language];
   chatMessages.append(message);
   while (chatMessages.children.length > maxChatMessages) {
@@ -68,16 +91,12 @@ function addChatMessage(text, language, className) {
 
 function updateChatStatus(state, text) {
   chatStatus.dataset.state = state;
-  chatStatus.dataset.en = text.en;
-  chatStatus.dataset.hi = text.hi;
-  chatStatus.textContent = text[currentLanguage];
+  setBilingualText(chatStatus, text.en, text.hi);
 }
 
 function updateBookingStatus(state, text) {
   bookingStatus.dataset.state = state;
-  bookingStatus.dataset.en = text.en;
-  bookingStatus.dataset.hi = text.hi;
-  bookingStatus.textContent = text[currentLanguage];
+  setBilingualText(bookingStatus, text.en, text.hi);
 }
 
 function localDateTimeValue(date) {
@@ -90,141 +109,547 @@ function setAppointmentTimeMinimum() {
   appointmentTimeInput.min = localDateTimeValue(nextMinute);
 }
 
-function validateBookingPhone() {
-  const phone = phoneInput.value.trim();
-  const digits = phone.replace(/\D/g, "");
-  const validCharacters = /^[0-9+() -]+$/.test(phone);
-  phoneInput.setCustomValidity(
-    phone && (!validCharacters || digits.length < 8 || digits.length > 15)
-      ? "Enter a valid mobile number with 8 to 15 digits."
-      : "",
-  );
+function normalizeIndianPhone(value) {
+  const raw = value.trim();
+  if (!/^[\d+\s().-]+$/.test(raw)) return "";
+  let digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("0091")) digits = digits.slice(4);
+  else if (digits.startsWith("91") && digits.length === 12) digits = digits.slice(2);
+  else if (digits.startsWith("0") && digits.length === 11) digits = digits.slice(1);
+  return /^[6-9]\d{9}$/.test(digits) ? `+91${digits}` : "";
 }
 
-function createAppointmentNumber(date) {
-  const dateCode = [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("");
-  const randomCode = crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase();
-  return `PTD-${dateCode}-${randomCode}`;
+function setFieldError(name, invalid) {
+  const input = bookingInputs[name];
+  if (!input) return;
+  const error = document.querySelector(`#booking-${name === "appointmentAt" ? "time" : name}-error`);
+  const message = invalid ? validationMessages[name] : { en: "", hi: "" };
+  input.setAttribute("aria-invalid", String(invalid));
+  if (error) setBilingualText(error, message.en, message.hi);
 }
 
-async function saveFaqSelection(faq) {
-  const eventId = crypto.randomUUID();
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 10000);
-
-  try {
-    const response = await fetch(`${firebaseDatabaseUrl}/clinicFaqEvents/${eventId}.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        faq,
-        language: currentLanguage,
-        createdAt: { ".sv": "timestamp" },
-      }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      throw new Error(`Firebase rejected the FAQ event (${response.status}).`);
-    }
-  } finally {
-    window.clearTimeout(timeoutId);
-  }
-}
-
-setAppointmentTimeMinimum();
-phoneInput.addEventListener("input", validateBookingPhone);
-appointmentTimeInput.addEventListener("focus", setAppointmentTimeMinimum);
-bookingForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (bookingSubmit.disabled) return;
-  validateBookingPhone();
-  if (!bookingForm.reportValidity()) return;
-  setAppointmentTimeMinimum();
-
+function validateBookingForm() {
   const formData = new FormData(bookingForm);
-  const appointmentAt = new Date(String(formData.get("appointmentAt"))).getTime();
-  if (!Number.isFinite(appointmentAt) || appointmentAt <= Date.now()) {
-    updateBookingStatus("error", {
-      en: "Choose a future appointment time.",
-      hi: "कृपया भविष्य का अपॉइंटमेंट समय चुनें।",
+  const name = String(formData.get("name") || "").trim();
+  const email = String(formData.get("email") || "").trim();
+  const phone = normalizeIndianPhone(String(formData.get("phone") || ""));
+  const reason = String(formData.get("reason") || "");
+  const appointmentAt = new Date(String(formData.get("appointmentAt") || "")).getTime();
+  const invalid = {
+    name: name.length < 2,
+    email: Boolean(email) && !bookingInputs.email.validity.valid,
+    phone: !phone,
+    reason: !siteConfig.treatments.some((treatment) => treatment.id === reason)
+      && reason !== "other",
+    appointmentAt: !Number.isFinite(appointmentAt) || appointmentAt <= Date.now(),
+    consent: !document.querySelector("#booking-consent").checked,
+  };
+
+  Object.entries(invalid).forEach(([field, isInvalid]) => setFieldError(field, isInvalid));
+  const firstInvalid = Object.keys(invalid).find((field) => invalid[field]);
+  if (firstInvalid) bookingInputs[firstInvalid]?.focus();
+  return { valid: !firstInvalid, formData, phone, appointmentAt };
+}
+
+function renderTreatments() {
+  const grid = document.querySelector("#treatments-grid");
+  const reasonSelect = document.querySelector("#booking-reason");
+  const placeholder = reasonSelect.querySelector('option[value=""]');
+  const previousValue = reasonSelect.value;
+  grid.replaceChildren();
+  reasonSelect.replaceChildren(placeholder);
+
+  siteConfig.treatments.forEach((treatment, index) => {
+    const card = document.createElement("article");
+    card.className = `care-card care-card-${["green", "peach", "sand"][index % 3]}`;
+    const number = document.createElement("span");
+    number.className = "card-number";
+    number.textContent = String(index + 1).padStart(2, "0");
+    const icon = document.createElement("span");
+    icon.className = "service-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "✦";
+    const title = document.createElement("h3");
+    setBilingualText(title, treatment.en, treatment.hi);
+    const description = document.createElement("p");
+    setBilingualText(description, treatment.descriptionEn, treatment.descriptionHi);
+    const button = document.createElement("button");
+    button.className = "button button-small treatment-book";
+    button.type = "button";
+    setBilingualText(button, "Book this", "यह उपचार चुनें");
+    button.addEventListener("click", () => {
+      reasonSelect.value = treatment.id;
+      setFieldError("reason", false);
+      document.querySelector("#appointment").scrollIntoView({ behavior: "smooth" });
+      reasonSelect.focus({ preventScroll: true });
     });
-    appointmentTimeInput.focus();
+    card.append(number, icon, title, description, button);
+    grid.append(card);
+
+    const option = document.createElement("option");
+    option.value = treatment.id;
+    setBilingualText(option, treatment.en, treatment.hi);
+    reasonSelect.append(option);
+  });
+
+  const otherOption = document.createElement("option");
+  otherOption.value = "other";
+  setBilingualText(otherOption, "Other", "अन्य");
+  reasonSelect.append(otherOption);
+  if ([...reasonSelect.options].some((option) => option.value === previousValue)) {
+    reasonSelect.value = previousValue;
+  }
+  setBilingualText(placeholder, "Choose a treatment", "उपचार चुनें");
+}
+
+function renderDoctor() {
+  const doctor = siteConfig.doctor;
+  document.querySelector(".doctor-copy h2").dataset.en =
+    `Care led by <em>${doctor.name}.</em>`;
+  document.querySelector(".doctor-copy h2").dataset.hi =
+    `<em>${doctor.nameHindi}</em> के मार्गदर्शन में देखभाल।`;
+  document.querySelector(".doctor-copy h2").innerHTML =
+    document.querySelector(".doctor-copy h2").dataset[currentLanguage];
+
+  [
+    ["#doctor-qualifications", doctor.qualifications, doctor.qualificationsHindi],
+    ["#doctor-experience", doctor.experience, doctor.experienceHindi],
+    ["#doctor-registration", doctor.registrationNumber, doctor.registrationNumberHindi],
+  ].forEach(([selector, english, hindi]) => {
+    setBilingualText(document.querySelector(selector), english, hindi);
+  });
+
+  const photo = document.querySelector("#doctor-photo");
+  if (!doctor.photo) return;
+  const image = document.createElement("img");
+  image.src = doctor.photo;
+  image.alt = currentLanguage === "hi" ? `${doctor.nameHindi} की फ़ोटो` : `Photo of ${doctor.name}`;
+  image.width = 480;
+  image.height = 520;
+  image.loading = "lazy";
+  image.decoding = "async";
+  photo.replaceChildren(image);
+  photo.removeAttribute("role");
+}
+
+function renderReviews() {
+  const container = document.querySelector("#reviews-list");
+  container.replaceChildren();
+  if (siteConfig.reviews.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "review-placeholder";
+    setBilingualText(
+      empty,
+      "Add clinic-approved, permission-checked review quotes in site-config.js.",
+      "site-config.js में क्लिनिक द्वारा स्वीकृत और अनुमति प्राप्त समीक्षा उद्धरण जोड़ें।",
+    );
+    container.append(empty);
     return;
   }
 
-  const bookingId = crypto.randomUUID();
-  const appointmentNumber = createAppointmentNumber(new Date());
-  const booking = {
-    appointmentNumber,
-    name: String(formData.get("name")).trim(),
-    email: String(formData.get("email")).trim(),
-    phone: String(formData.get("phone")).trim(),
-    appointmentAt,
-    createdAt: { ".sv": "timestamp" },
-    status: "requested",
-    consent: true,
+  siteConfig.reviews.forEach((review) => {
+    const article = document.createElement("article");
+    article.className = "review-quote";
+    const quote = document.createElement("blockquote");
+    setBilingualText(quote, review.quoteEn, review.quoteHi);
+    const attribution = document.createElement("p");
+    setBilingualText(attribution, review.authorEn, review.authorHi);
+    article.append(quote, attribution);
+    container.append(article);
+  });
+}
+
+function renderGallery() {
+  const container = document.querySelector("#gallery-grid");
+  container.replaceChildren();
+  const placeholders = siteConfig.gallery.length
+    ? siteConfig.gallery
+    : [
+      { kind: "clinic", labelEn: "Clinic photo placeholder", labelHi: "क्लिनिक की फ़ोटो का स्थान" },
+      { kind: "treatment", labelEn: "Treatment room placeholder", labelHi: "उपचार कक्ष की फ़ोटो का स्थान" },
+      { kind: "before", labelEn: "Before treatment — patient consent required", labelHi: "उपचार से पहले — मरीज़ की सहमति आवश्यक" },
+      { kind: "after", labelEn: "After treatment — patient consent required", labelHi: "उपचार के बाद — मरीज़ की सहमति आवश्यक" },
+    ];
+
+  placeholders.forEach((item) => {
+    const figure = document.createElement("figure");
+    figure.className = `gallery-item gallery-${item.kind || "clinic"}`;
+    if (item.src) {
+      const image = document.createElement("img");
+      image.src = item.src;
+      image.alt = currentLanguage === "hi" ? item.altHi : item.altEn;
+      image.width = 640;
+      image.height = 440;
+      image.loading = "lazy";
+      image.decoding = "async";
+      figure.append(image);
+    } else {
+      const placeholder = document.createElement("div");
+      placeholder.className = "gallery-placeholder";
+      placeholder.setAttribute("aria-hidden", "true");
+      placeholder.textContent = "✦";
+      figure.append(placeholder);
+    }
+    const caption = document.createElement("figcaption");
+    setBilingualText(caption, item.labelEn, item.labelHi);
+    figure.append(caption);
+    container.append(figure);
+  });
+}
+
+function renderHours() {
+  const table = document.querySelector("#hours-table");
+  table.replaceChildren();
+  const nowParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: siteConfig.hours.timeZone,
+    weekday: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(nowParts.map((part) => [part.type, part.value]));
+  const todayKey = values.weekday?.toLowerCase();
+  const currentMinutes = Number(values.hour) * 60 + Number(values.minute);
+  const today = siteConfig.hours.days.find((day) => day.key === todayKey);
+  let statusEn = "Hours unconfirmed — please call the clinic.";
+  let statusHi = "समय की पुष्टि नहीं हुई है — कृपया क्लिनिक को कॉल करें।";
+
+  siteConfig.hours.days.forEach((day) => {
+    const row = document.createElement("tr");
+    const name = document.createElement("th");
+    name.scope = "row";
+    setBilingualText(name, day.en, day.hi);
+    const hours = document.createElement("td");
+    if (day.closed) setBilingualText(hours, "Closed", "बंद");
+    else if (day.open && day.close) {
+      const time = `${day.open} – ${day.close}`;
+      setBilingualText(hours, time, time);
+    } else setBilingualText(hours, "Please call to confirm", "पुष्टि के लिए कॉल करें");
+    row.append(name, hours);
+    table.append(row);
+  });
+
+  if (today?.closed) {
+    statusEn = "Closed today.";
+    statusHi = "आज बंद है।";
+  } else if (today?.open && today?.close) {
+    const [openHour, openMinute] = today.open.split(":").map(Number);
+    const [closeHour, closeMinute] = today.close.split(":").map(Number);
+    const opening = openHour * 60 + openMinute;
+    const closing = closeHour * 60 + closeMinute;
+    if (currentMinutes >= opening && currentMinutes < closing) {
+      statusEn = `Open now · Closes at ${formatHour(today.close)}.`;
+      statusHi = `अभी खुला है · ${formatHour(today.close)} बजे बंद होगा।`;
+    } else {
+      statusEn = currentMinutes < opening
+        ? `Closed now · Opens at ${formatHour(today.open)}.`
+        : "Closed now.";
+      statusHi = currentMinutes < opening
+        ? `अभी बंद है · ${formatHour(today.open)} बजे खुलेगा।`
+        : "अभी बंद है।";
+    }
+  }
+  setBilingualText(document.querySelector("#open-status"), statusEn, statusHi);
+  setBilingualText(document.querySelector("#topline-hours"), statusEn, statusHi);
+  const visitHours = document.querySelector("#visit-hours");
+  setBilingualText(visitHours, statusEn, statusHi);
+}
+
+function formatHour(value) {
+  const [hour, minute] = value.split(":").map(Number);
+  return new Intl.DateTimeFormat(currentLanguage === "hi" ? "hi-IN" : "en-IN", {
+    timeZone: siteConfig.hours.timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(2000, 0, 1, hour, minute));
+}
+
+function renderFaqs() {
+  const container = document.querySelector("#faq-items");
+  container.replaceChildren();
+  siteConfig.faqs.forEach((faq) => {
+    const item = document.createElement("details");
+    item.className = "faq-item";
+    const question = document.createElement("summary");
+    setBilingualText(question, faq.questionEn, faq.questionHi);
+    const answer = document.createElement("p");
+    setBilingualText(answer, faq.answerEn, faq.answerHi);
+    item.append(question, answer);
+    container.append(item);
+  });
+}
+
+function updateClinicLinks() {
+  document.querySelectorAll('a[href^="tel:"]').forEach((link) => {
+    link.href = `tel:${siteConfig.contact.phoneE164}`;
+    const text = link.querySelector("[data-phone-display]");
+    if (text) text.textContent = siteConfig.contact.phoneDisplay;
+  });
+  document.querySelectorAll('a[href*="google.com/maps"]').forEach((link) => {
+    link.href = siteConfig.contact.mapUrl;
+  });
+  document.querySelectorAll(".whatsapp-float, .mobile-whatsapp-link").forEach((link) => {
+    const phone = siteConfig.contact.whatsappPhone.replace(/\D/g, "");
+    if (!phone) {
+      link.hidden = true;
+      return;
+    }
+    link.hidden = false;
+    const message = encodeURIComponent(siteConfig.contact.whatsappMessage);
+    link.href = `https://wa.me/${phone}?text=${message}`;
+  });
+
+  document.querySelector("#clinic-address").textContent =
+    currentLanguage === "hi" ? siteConfig.clinic.addressHindi : siteConfig.clinic.address;
+  document.querySelector("#map-address").textContent =
+    currentLanguage === "hi" ? siteConfig.clinic.addressHindi : siteConfig.clinic.address;
+  document.querySelector(".map-caption strong").textContent = siteConfig.clinic.name;
+  document.querySelectorAll(".brand-clinic-name").forEach((element) => {
+    element.textContent = siteConfig.clinic.shortName;
+  });
+  document.querySelectorAll(".brand-clinic-tagline").forEach((element) => {
+    setBilingualText(element, siteConfig.clinic.brandTaglineEn, siteConfig.clinic.brandTaglineHi);
+  });
+  document.querySelector(".hero-proof strong").textContent = siteConfig.clinic.googleRating.toFixed(1);
+  setBilingualText(
+    document.querySelector(".hero-proof p span"),
+    ` · from ${siteConfig.clinic.googleReviewCount} Google reviews`,
+    ` · ${siteConfig.clinic.googleReviewCount} Google समीक्षाओं के आधार पर`,
+  );
+  setBilingualText(
+    document.querySelector(".trust-item:first-child small"),
+    `${siteConfig.clinic.googleReviewCount} Google reviews`,
+    `${siteConfig.clinic.googleReviewCount} Google समीक्षाएँ`,
+  );
+  setBilingualText(
+    document.querySelector(".review-rating small"),
+    `${siteConfig.clinic.googleReviewCount} Google reviews`,
+    `${siteConfig.clinic.googleReviewCount} Google समीक्षाएँ`,
+  );
+  const phoneLink = document.querySelector(".chat-footer a[href^='tel:']");
+  setBilingualText(
+    phoneLink,
+    `Call ${siteConfig.contact.phoneDisplay}`,
+    `${siteConfig.contact.phoneDisplay} पर कॉल करें`,
+  );
+  const canonical = document.querySelector('link[rel="canonical"]');
+  canonical.href = siteConfig.clinic.canonicalUrl;
+  document.querySelector('meta[property="og:url"]').content = siteConfig.clinic.canonicalUrl;
+  const structuredData = document.querySelector('script[type="application/ld+json"]');
+  const business = JSON.parse(structuredData.textContent);
+  business.name = siteConfig.clinic.legalName;
+  business.url = siteConfig.clinic.canonicalUrl;
+  business.telephone = siteConfig.contact.phoneE164;
+  business.address.streetAddress = siteConfig.clinic.address;
+  business.address.addressLocality = siteConfig.clinic.city;
+  business.address.addressRegion = siteConfig.clinic.region;
+  business.address.postalCode = siteConfig.clinic.postalCode;
+  business.address.addressCountry = siteConfig.clinic.country;
+  business.sameAs = [siteConfig.clinic.profileUrl];
+  business.aggregateRating.ratingValue = String(siteConfig.clinic.googleRating);
+  business.aggregateRating.reviewCount = String(siteConfig.clinic.googleReviewCount);
+  const daySchemaNames = {
+    monday: "https://schema.org/Monday",
+    tuesday: "https://schema.org/Tuesday",
+    wednesday: "https://schema.org/Wednesday",
+    thursday: "https://schema.org/Thursday",
+    friday: "https://schema.org/Friday",
+    saturday: "https://schema.org/Saturday",
+    sunday: "https://schema.org/Sunday",
   };
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+  const confirmedHours = siteConfig.hours.days
+    .filter((day) => day.open && day.close)
+    .map((day) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: daySchemaNames[day.key],
+      opens: day.open,
+      closes: day.close,
+    }));
+  if (confirmedHours.length) business.openingHoursSpecification = confirmedHours;
+  else delete business.openingHoursSpecification;
+  structuredData.textContent = JSON.stringify(business);
+  document.title = `Dentist in ${siteConfig.clinic.locality}, ${siteConfig.clinic.city} | ${siteConfig.clinic.name}`;
+  document.querySelector("#clinic-location-hint").textContent = currentLanguage === "hi"
+    ? siteConfig.clinic.locationHintHi
+    : siteConfig.clinic.locationHintEn;
+  document.querySelector("#footer-copy").textContent =
+    `© ${new Date().getFullYear()} ${siteConfig.clinic.name} · ${siteConfig.clinic.city}`;
+  document.documentElement.style.setProperty("--ink", siteConfig.settings.colors.ink);
+  document.documentElement.style.setProperty("--paper", siteConfig.settings.colors.paper);
+  document.documentElement.style.setProperty("--white", siteConfig.settings.colors.white);
+  document.documentElement.style.setProperty("--green-soft", siteConfig.settings.colors.greenSoft);
+  document.documentElement.style.setProperty("--peach", siteConfig.settings.colors.peach);
+  document.documentElement.style.setProperty("--sand", siteConfig.settings.colors.sand);
+  document.documentElement.style.setProperty("--gold", siteConfig.settings.colors.gold);
+}
+
+function renderDynamicContent() {
+  renderTreatments();
+  renderDoctor();
+  renderReviews();
+  renderGallery();
+  renderHours();
+  renderFaqs();
+  updateClinicLinks();
+}
+
+function applyLanguage() {
+  document.documentElement.lang = currentLanguage;
+  document.querySelectorAll("[data-en][data-hi]").forEach((element) => {
+    element.innerHTML = element.dataset[currentLanguage];
+  });
+  languageButton.textContent = currentLanguage === "en" ? "हिंदी" : "English";
+  languageButton.setAttribute(
+    "aria-label",
+    currentLanguage === "en"
+      ? "हिंदी — Switch language to Hindi"
+      : "English — Switch language to English",
+  );
+  chatToggle.setAttribute(
+    "aria-label",
+    currentLanguage === "en"
+      ? `Chat with us — ${chatPanel.hidden ? "Open" : "Close"} clinic FAQ chat`
+      : `हमसे चैट करें — क्लिनिक FAQ चैट ${chatPanel.hidden ? "खोलें" : "बंद करें"}`,
+  );
+  chatClose.setAttribute(
+    "aria-label",
+    currentLanguage === "en" ? "Close chat" : "चैट बंद करें",
+  );
+  navigation.setAttribute(
+    "aria-label",
+    currentLanguage === "en" ? "Main navigation" : "मुख्य नेविगेशन",
+  );
+  menuButton.setAttribute(
+    "aria-label",
+    menuButton.getAttribute("aria-expanded") === "true"
+      ? currentLanguage === "en" ? "Close navigation" : "नेविगेशन बंद करें"
+      : currentLanguage === "en" ? "Open navigation" : "नेविगेशन खोलें",
+  );
+  renderDynamicContent();
+}
+
+async function saveFaqSelection(faq) {
+  const response = await fetch("/api/faq-events", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ faq, language: currentLanguage }),
+  });
+  if (!response.ok) throw new Error(`FAQ API rejected the selection (${response.status}).`);
+}
+
+setAppointmentTimeMinimum();
+applyLanguage();
+document.querySelector("#rating-link").href = siteConfig.clinic.googleReviewsUrl;
+document.querySelector("#doctor-profile-link").href = siteConfig.clinic.profileUrl;
+
+languageButton.addEventListener("click", () => {
+  currentLanguage = currentLanguage === "en" ? "hi" : "en";
+  applyLanguage();
+});
+
+bookingForm.addEventListener("input", (event) => {
+  const inputName = event.target.name;
+  if (inputName === "name" && event.target.value.trim().length >= 2) setFieldError("name", false);
+  if (inputName === "email" && (!event.target.value || event.target.validity.valid)) setFieldError("email", false);
+  if (inputName === "phone" && normalizeIndianPhone(event.target.value)) setFieldError("phone", false);
+  if (inputName === "reason" && event.target.value) setFieldError("reason", false);
+  if (inputName === "appointmentAt" && new Date(event.target.value).getTime() > Date.now()) {
+    setFieldError("appointmentAt", false);
+  }
+  if (inputName === "consent" && event.target.checked) setFieldError("consent", false);
+});
+
+bookingForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (bookingSubmit.disabled) return;
+  setAppointmentTimeMinimum();
+  const validation = validateBookingForm();
+  if (!validation.valid) return;
+
+  if (String(validation.formData.get("website") || "").trim()) {
+    updateBookingStatus("error", {
+      en: "We couldn’t accept that request. Please try again or call the clinic.",
+      hi: "यह अनुरोध स्वीकार नहीं हो सका। कृपया दोबारा कोशिश करें या क्लिनिक को कॉल करें।",
+    });
+    return;
+  }
+
+  const booking = {
+    name: String(validation.formData.get("name")).trim(),
+    email: String(validation.formData.get("email")).trim(),
+    phone: validation.phone,
+    reason: String(validation.formData.get("reason")),
+    appointmentAt: validation.appointmentAt,
+    message: String(validation.formData.get("message") || "").trim(),
+    consent: document.querySelector("#booking-consent").checked,
+    website: "",
+  };
+
   bookingSubmit.disabled = true;
   updateBookingStatus("saving", {
     en: "Sending your appointment request…",
     hi: "आपका अपॉइंटमेंट अनुरोध भेजा जा रहा है…",
   });
-
   try {
-    const response = await fetch(`${firebaseDatabaseUrl}/clinicBookings/${bookingId}.json`, {
-      method: "PUT",
+    const response = await fetch("/api/bookings", {
+      method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(booking),
-      signal: controller.signal,
     });
+    const result = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw new Error(`Firebase rejected the booking request (${response.status}).`);
+      const error = new Error(result.error || "The appointment request could not be sent.");
+      error.status = response.status;
+      throw error;
     }
 
     bookingForm.reset();
+    Object.keys(validationMessages).forEach((field) => setFieldError(field, false));
     setAppointmentTimeMinimum();
-    updateBookingStatus("success", {
-      en: `Request received. Your appointment number is ${appointmentNumber}. The clinic will contact you to confirm the time.`,
-      hi: `अनुरोध मिल गया। आपका अपॉइंटमेंट नंबर ${appointmentNumber} है। समय पक्का करने के लिए क्लिनिक आपसे संपर्क करेगा।`,
-    });
+    if (result.notificationSent) {
+      const hours = siteConfig.settings.responseTimeHours;
+      const timingEn = Number.isInteger(hours) && hours > 0
+        ? `within ${hours} hours`
+        : "as soon as possible";
+      const timingHi = Number.isInteger(hours) && hours > 0
+        ? `${hours} घंटे के भीतर`
+        : "जल्द से जल्द";
+      updateBookingStatus("success", {
+        en: `Request received. Reference: ${result.appointmentNumber}. The clinic will contact you ${timingEn} to confirm the appointment.`,
+        hi: `अनुरोध मिल गया। संदर्भ: ${result.appointmentNumber}। अपॉइंटमेंट की पुष्टि के लिए क्लिनिक आपसे ${timingHi} संपर्क करेगा।`,
+      });
+    } else {
+      updateBookingStatus("error", {
+        en: `Your request was recorded (${result.appointmentNumber}), but the clinic notification could not be sent. Please call ${siteConfig.contact.phoneDisplay} to confirm.`,
+        hi: `आपका अनुरोध दर्ज हो गया (${result.appointmentNumber}), लेकिन क्लिनिक को सूचना नहीं भेजी जा सकी। पुष्टि के लिए ${siteConfig.contact.phoneDisplay} पर कॉल करें।`,
+      });
+    }
   } catch (error) {
-    console.error("Could not save the appointment request to Firebase.", error);
-    updateBookingStatus("error", {
-      en: "We couldn’t confirm that your request was saved. Please call 099933 50183 before submitting again.",
-      hi: "आपका अनुरोध सहेजा गया या नहीं, इसकी पुष्टि नहीं हो सकी। दोबारा भेजने से पहले 099933 50183 पर कॉल करें।",
-    });
+    console.error("Could not save the appointment request.", error);
+    const isRateLimited = error.status === 429;
+    updateBookingStatus("error", isRateLimited
+      ? {
+        en: "Too many requests from this connection. Please call the clinic to arrange a visit.",
+        hi: "इस कनेक्शन से बहुत अधिक अनुरोध आए हैं। मुलाक़ात तय करने के लिए कृपया क्लिनिक को कॉल करें।",
+      }
+      : {
+        en: "We couldn’t send your request right now. Please try again, or call the clinic.",
+        hi: "अभी आपका अनुरोध नहीं भेजा जा सका। कृपया दोबारा कोशिश करें या क्लिनिक को कॉल करें।",
+      });
   } finally {
-    window.clearTimeout(timeoutId);
     bookingSubmit.disabled = false;
   }
-});
-
-languageButton.addEventListener("click", () => {
-  currentLanguage = currentLanguage === "en" ? "hi" : "en";
-  document.documentElement.lang = currentLanguage;
-
-  document.querySelectorAll("[data-en][data-hi]").forEach((element) => {
-    element.innerHTML = element.dataset[currentLanguage];
-  });
-
-  languageButton.textContent = currentLanguage === "en" ? "हिंदी" : "English";
-  languageButton.setAttribute(
-    "aria-label",
-    currentLanguage === "en" ? "Switch language to Hindi" : "Switch language to English",
-  );
 });
 
 menuButton.addEventListener("click", () => {
   const isExpanded = menuButton.getAttribute("aria-expanded") === "true";
   menuButton.setAttribute("aria-expanded", String(!isExpanded));
-  menuButton.setAttribute("aria-label", isExpanded ? "Open navigation" : "Close navigation");
+  menuButton.setAttribute(
+    "aria-label",
+    currentLanguage === "en"
+      ? isExpanded ? "Open navigation" : "Close navigation"
+      : isExpanded ? "नेविगेशन खोलें" : "नेविगेशन बंद करें",
+  );
   navigation.classList.toggle("is-open", !isExpanded);
 });
 
@@ -232,27 +657,47 @@ navigation.querySelectorAll('a[href^="#"]').forEach((link) => {
   link.addEventListener("click", () => {
     navigation.classList.remove("is-open");
     menuButton.setAttribute("aria-expanded", "false");
-    menuButton.setAttribute("aria-label", "Open navigation");
+    menuButton.setAttribute(
+      "aria-label",
+      currentLanguage === "en" ? "Open navigation" : "नेविगेशन खोलें",
+    );
   });
 });
 
-document.querySelector("#current-year").textContent = String(new Date().getFullYear());
+chatToggle.addEventListener("click", () => setChatOpen(chatPanel.hidden));
+chatClose.addEventListener("click", () => setChatOpen(false));
 
-chatToggle.addEventListener("click", () => {
-  setChatOpen(chatPanel.hidden);
-});
+const chatFaqAnswers = {
+  location: {
+    en: `We’re at ${siteConfig.clinic.address}. Use the directions link below to find us.`,
+    hi: `हमारा पता है ${siteConfig.clinic.addressHindi}। रास्ता देखने के लिए नीचे दिए लिंक का उपयोग करें।`,
+  },
+  hours: {
+    en: "Please call to confirm today’s clinic hours before visiting.",
+    hi: "आने से पहले आज के क्लिनिक समय की पुष्टि के लिए कृपया कॉल करें।",
+  },
+  appointment: {
+    en: "Use the booking form to request a time. This is a request, not a confirmed appointment; the clinic will contact you.",
+    hi: "समय का अनुरोध करने के लिए बुकिंग फ़ॉर्म भरें। यह अनुरोध है, पक्का अपॉइंटमेंट नहीं; क्लिनिक आपसे संपर्क करेगा।",
+  },
+  services: {
+    en: "Choose a treatment above or call the clinic to ask about a specific service.",
+    hi: "ऊपर उपचार चुनें या किसी विशेष सेवा की जानकारी के लिए क्लिनिक को कॉल करें।",
+  },
+};
 
-chatClose.addEventListener("click", () => {
-  setChatOpen(false);
+siteConfig.faqs.forEach((faq) => {
+  chatFaqAnswers[faq.id] = { en: faq.answerEn, hi: faq.answerHi };
 });
 
 chatPanel.querySelectorAll("[data-faq]").forEach((button) => {
   button.addEventListener("click", async () => {
     if (button.disabled) return;
-
     const question = { en: button.dataset.en, hi: button.dataset.hi };
+    const answer = chatFaqAnswers[button.dataset.faq];
+    if (!answer) return;
     addChatMessage(question, currentLanguage, "visitor-bubble");
-    addChatMessage(faqAnswers[button.dataset.faq], currentLanguage, "assistant-bubble");
+    addChatMessage(answer, currentLanguage, "assistant-bubble");
     button.disabled = true;
     if (pendingSaves === 0) saveFailedDuringPendingRequests = false;
     pendingSaves += 1;
@@ -265,29 +710,24 @@ chatPanel.querySelectorAll("[data-faq]").forEach((button) => {
       await saveFaqSelection(button.dataset.faq);
     } catch (error) {
       saveFailedDuringPendingRequests = true;
-      console.error("Could not save the FAQ selection to Firebase.", error);
+      console.error("Could not save the FAQ selection.", error);
     } finally {
       pendingSaves -= 1;
       button.disabled = false;
       if (pendingSaves !== 0) return;
-
-      if (!saveFailedDuringPendingRequests) {
-        updateChatStatus("saved", {
+      updateChatStatus(saveFailedDuringPendingRequests ? "error" : "saved", saveFailedDuringPendingRequests
+        ? {
+          en: "The FAQ still works, but this selection could not be saved.",
+          hi: "FAQ काम कर रहा है, लेकिन यह चयन सहेजा नहीं जा सका।",
+        }
+        : {
           en: "Saved anonymously. No personal details were collected.",
           hi: "गुमनाम रूप से सहेजा गया। कोई व्यक्तिगत जानकारी नहीं ली गई।",
         });
-      } else {
-        updateChatStatus("error", {
-          en: "The FAQ still works, but Firebase could not save this selection. Check the database rules.",
-          hi: "FAQ काम कर रहा है, लेकिन Firebase यह चयन सहेज नहीं सका। डेटाबेस नियम जाँचें।",
-        });
-      }
     }
   });
 });
 
 chatPanel.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    setChatOpen(false);
-  }
+  if (event.key === "Escape") setChatOpen(false);
 });

@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#f8f7f2" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Clinic Staff | Patidar Dental Clinic</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="admin.css" />
     <script type="module" src="staff.js"></script>
@@ -22,82 +23,70 @@
           </span>
           <span class="brand-copy"><strong>Patidar</strong><span>CLINIC STAFF</span></span>
         </a>
-        <a class="back-link" href="index.html">← <span>Back to website</span></a>
+        <div class="admin-header-actions">
+          <button class="language-toggle" id="language-toggle" type="button" aria-label="Switch language to Hindi">हिंदी</button>
+          <a class="back-link" href="index.html" data-en="← Back to website" data-hi="← वेबसाइट पर वापस">← Back to website</a>
+        </div>
       </div>
     </header>
 
     <main class="container admin-main">
       <section class="admin-intro">
-        <p class="eyebrow"><span class="eyebrow-line"></span>READ-ONLY ACCESS</p>
-        <h1>Clinic <em>team.</em></h1>
-        <p>Review anonymous FAQ activity from the website. Staff accounts can view activity but cannot change or delete records.</p>
+        <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="READ-ONLY ACCESS" data-hi="केवल देखने की अनुमति">READ-ONLY ACCESS</span></p>
+        <h1 data-en="Clinic <em>team.</em>" data-hi="क्लिनिक <em>टीम।</em>">Clinic <em>team.</em></h1>
+        <p data-en="Review anonymous FAQ activity. The server verifies each Google account against the staff allowlist before returning activity." data-hi="गुमनाम FAQ गतिविधि देखें। गतिविधि लौटाने से पहले सर्वर हर Google खाते को स्टाफ अनुमति सूची से जाँचता है।">Review anonymous FAQ activity. The server verifies each Google account against the staff allowlist before returning activity.</p>
       </section>
 
       <section class="admin-login-card" id="login-view">
         <div class="login-icon" aria-hidden="true">
           <svg viewBox="0 0 32 32" fill="none"><path d="M9 14V10a7 7 0 0 1 14 0v4m-16 0h18v14H7V14Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="21" r="1.5" fill="currentColor"/><path d="M16 22.5V25" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </div>
-        <h2>Staff sign in</h2>
-        <p>Use an approved Google account for read-only access to clinic FAQ activity.</p>
-        <button class="button" id="google-sign-in" type="button">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="#4285F4" d="M19.6 10.23c0-.68-.06-1.36-.18-2.02H10v3.83h5.39a4.62 4.62 0 0 1-2 3.03v2.48h3.23c1.9-1.75 2.98-4.33 2.98-7.32Z"/><path fill="#34A853" d="M10 20c2.7 0 4.97-.9 6.63-2.45l-3.23-2.48c-.9.6-2.05.95-3.4.95-2.6 0-4.8-1.76-5.6-4.12H1.06v2.55A10 10 0 0 0 10 20Z"/><path fill="#FBBC05" d="M4.4 11.9a6 6 0 0 1 0-3.8V5.55H1.06a10 10 0 0 0 0 8.9L4.4 11.9Z"/><path fill="#EA4335" d="M10 3.98c1.47 0 2.78.5 3.82 1.5l2.86-2.86C14.96 1.02 12.7 0 10 0a10 10 0 0 0-8.94 5.55L4.4 8.1C5.2 5.74 7.4 3.98 10 3.98Z"/></svg>
-          <span>Sign in with Google</span>
-        </button>
-        <button class="sign-out-button" id="switch-account" type="button" hidden>Sign out to switch account</button>
+        <h2 data-en="Staff sign in" data-hi="स्टाफ साइन इन">Staff sign in</h2>
+        <p data-en="Use an approved Google account for read-only access to clinic FAQ activity." data-hi="क्लिनिक की FAQ गतिविधि देखने के लिए स्वीकृत Google खाते का उपयोग करें।">Use an approved Google account for read-only access to clinic FAQ activity.</p>
+        <button class="button" id="google-sign-in" type="button"><span data-en="Sign in with Google" data-hi="Google से साइन इन करें">Sign in with Google</span></button>
         <p class="admin-status" id="auth-status" role="status" aria-live="polite"></p>
       </section>
 
       <section id="dashboard-view" hidden>
         <div class="dashboard-bar">
           <div>
-            <p class="signed-in-label">SIGNED IN AS</p>
+            <p class="signed-in-label" data-en="SIGNED IN AS" data-hi="साइन इन किया है">SIGNED IN AS</p>
             <p class="signed-in-email" id="staff-identity"></p>
           </div>
           <div class="dashboard-actions">
-            <button class="button button-outline" id="refresh-events" type="button">Refresh</button>
-            <button class="sign-out-button" id="sign-out" type="button">Sign out</button>
+            <button class="button button-outline" id="refresh-events" type="button" data-en="Refresh" data-hi="रिफ़्रेश">Refresh</button>
+            <button class="sign-out-button" id="sign-out" type="button" data-en="Sign out" data-hi="साइन आउट">Sign out</button>
           </div>
         </div>
-
         <p class="admin-status dashboard-status" id="dashboard-status" role="status" aria-live="polite"></p>
-
         <div class="stat-grid" aria-label="FAQ activity summary">
           <article class="stat-card">
-            <span class="stat-label">TOTAL FAQ EVENTS</span>
+            <span class="stat-label" data-en="TOTAL FAQ EVENTS" data-hi="कुल FAQ गतिविधियाँ">TOTAL FAQ EVENTS</span>
             <strong id="total-events">—</strong>
-            <span class="stat-caption">All recorded selections</span>
-          </article>
-          <article class="stat-card">
-            <span class="stat-label">TODAY</span>
-            <strong id="today-events">—</strong>
-            <span class="stat-caption">Selections today</span>
-          </article>
-          <article class="stat-card">
-            <span class="stat-label">MOST ASKED</span>
-            <strong class="stat-topic" id="top-question">—</strong>
-            <span class="stat-caption">Most selected FAQ</span>
+            <span class="stat-caption" data-en="In selected date range" data-hi="चुनी तारीख़ सीमा में">In selected date range</span>
           </article>
         </div>
-
         <section class="activity-card" aria-labelledby="activity-title">
           <div class="activity-header">
             <div>
-              <p class="eyebrow"><span class="eyebrow-line"></span>WEBSITE ACTIVITY</p>
-              <h2 id="activity-title">FAQ selections</h2>
+              <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="WEBSITE ACTIVITY" data-hi="वेबसाइट गतिविधि">WEBSITE ACTIVITY</span></p>
+              <h2 id="activity-title" data-en="FAQ selections" data-hi="FAQ चयन">FAQ selections</h2>
             </div>
-            <p class="activity-note">Read-only view. No visitor messages or personal details are stored.</p>
+            <p class="activity-note" data-en="Read-only view. No visitor messages or personal details are stored." data-hi="केवल देखने की अनुमति। आगंतुकों के संदेश या निजी विवरण संग्रहीत नहीं होते।">Read-only view. No visitor messages or personal details are stored.</p>
+          </div>
+          <div class="faq-date-filter">
+            <label for="faq-date-from" data-en="From date" data-hi="इस तारीख से">From date</label>
+            <input id="faq-date-from" type="date" />
+            <label for="faq-date-to" data-en="To date" data-hi="इस तारीख तक">To date</label>
+            <input id="faq-date-to" type="date" />
           </div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr><th>QUESTION</th><th>LANGUAGE</th><th>TIME</th></tr>
-              </thead>
-              <tbody id="events-table">
-                <tr><td class="empty-state" colspan="3">Sign in to load activity.</td></tr>
-              </tbody>
+              <thead><tr><th data-en="QUESTION" data-hi="सवाल">QUESTION</th><th data-en="LANGUAGE" data-hi="भाषा">LANGUAGE</th><th data-en="TIME" data-hi="समय">TIME</th></tr></thead>
+              <tbody id="events-table"><tr><td class="empty-state" colspan="3" data-en="Sign in to load activity." data-hi="गतिविधि देखने के लिए साइन इन करें।">Sign in to load activity.</td></tr></tbody>
             </table>
           </div>
-          <p class="table-footer" id="table-count">Activity is private to approved staff accounts.</p>
+          <p class="table-footer" id="table-count" data-en="Activity is private to approved staff accounts." data-hi="गतिविधि केवल स्वीकृत स्टाफ खातों के लिए है।">Activity is private to approved staff accounts.</p>
         </section>
       </section>
     </main>

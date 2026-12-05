@@ -7,6 +7,3 @@ export const firebaseConfig = {
   messagingSenderId: "1006280335091",
   appId: "1:1006280335091:web:f5bb1a77d6aa2d70eae186",
 };
-
-export const adminEmail = "sumityadav22109@gmail.com";
-export const staffEmails = [];

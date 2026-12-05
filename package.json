@@ -1,0 +1,22 @@
+{
+  "name": "patidar-dental-clinic",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/validate.js",
+    "lint": "eslint . --max-warnings=0",
+    "test:e2e": "playwright test",
+    "test:lighthouse": "node scripts/lighthouse.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.55.0",
+    "eslint": "^9.35.0",
+    "globals": "^16.4.0",
+    "lighthouse": "^13.7.0"
+  }
+}

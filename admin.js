@@ -6,18 +6,11 @@ import {
   signInWithPopup,
   signOut,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {
-  get,
-  getDatabase,
-  ref,
-  remove,
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
-import { adminEmail, firebaseConfig } from "./firebase-config.js";
+import { firebaseConfig } from "./firebase-config.js";
+import { siteConfig } from "./site-config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const database = getDatabase(app);
-
 const loginView = document.querySelector("#login-view");
 const dashboardView = document.querySelector("#dashboard-view");
 const authStatus = document.querySelector("#auth-status");
@@ -28,242 +21,531 @@ const refreshButton = document.querySelector("#refresh-events");
 const exportButton = document.querySelector("#export-events");
 const tableBody = document.querySelector("#events-table");
 const bookingsTableBody = document.querySelector("#bookings-table");
+const searchInput = document.querySelector("#booking-search");
+const statusFilter = document.querySelector("#booking-status-filter");
+const dateFrom = document.querySelector("#booking-date-from");
+const dateTo = document.querySelector("#booking-date-to");
+const languageButton = document.querySelector("#language-toggle");
+const pageSize = 20;
 
 const faqLabels = {
-  location: "Address & directions",
-  hours: "Opening time",
-  appointment: "Appointments",
-  services: "Dental services",
+  location: { en: "Address & directions", hi: "पता और रास्ता" },
+  hours: { en: "Opening time", hi: "खुलने का समय" },
+  appointment: { en: "Appointments", hi: "अपॉइंटमेंट" },
+  services: { en: "Dental services", hi: "डेंटल सेवाएँ" },
+  payment: { en: "Payment methods", hi: "भुगतान के तरीके" },
+  "first-visit": { en: "First visit", hi: "पहली मुलाक़ात" },
+  sterilization: { en: "Safety", hi: "सुरक्षा" },
+  emergency: { en: "Emergency", hi: "आपात स्थिति" },
+  "consultation-fee": { en: "Consultation fee", hi: "परामर्श शुल्क" },
+  booking: { en: "Booking process", hi: "बुकिंग प्रक्रिया" },
+};
+const statuses = {
+  new: { en: "New", hi: "नया" },
+  contacted: { en: "Contacted", hi: "संपर्क किया" },
+  confirmed: { en: "Confirmed", hi: "पुष्टि हुई" },
+  completed: { en: "Completed", hi: "पूरा हुआ" },
+  cancelled: { en: "Cancelled", hi: "रद्द" },
+  "no-show": { en: "No-show", hi: "नहीं आए" },
+};
+const allowedNextStatuses = {
+  new: ["contacted", "cancelled"],
+  contacted: ["confirmed", "cancelled"],
+  confirmed: ["completed", "cancelled", "no-show"],
+  completed: [],
+  cancelled: [],
+  "no-show": [],
+};
+const messages = {
+  loading: { en: "Loading clinic data…", hi: "क्लिनिक का डेटा लोड हो रहा है…" },
+  loadError: { en: "Could not load clinic data. Check server credentials and access.", hi: "क्लिनिक का डेटा लोड नहीं हो सका। सर्वर क्रेडेंशियल और एक्सेस जाँचें।" },
+  unauthorized: { en: "This account is not authorized for the admin dashboard.", hi: "इस खाते को एडमिन डैशबोर्ड की अनुमति नहीं है।" },
+  saved: { en: "Appointment request updated.", hi: "अपॉइंटमेंट अनुरोध अपडेट किया गया।" },
+  deleted: { en: "Appointment request deleted.", hi: "अपॉइंटमेंट अनुरोध हटाया गया।" },
+  signInError: { en: "Sign-in failed. Confirm Google sign-in and the authorized domain in Firebase.", hi: "साइन इन विफल हुआ। Firebase में Google साइन इन और अधिकृत डोमेन जाँचें।" },
 };
 
+let currentLanguage = siteConfig.settings.defaultLanguage;
 let events = [];
-let bookings = [];
+let currentBookings = [];
+let currentPage = 1;
+let totalBookings = 0;
+let retentionDays = null;
+let inactivityTimer;
+let searchTimer;
+
+function bilingual(en, hi) {
+  return currentLanguage === "hi" ? hi : en;
+}
 
 function setStatus(element, message, state = "") {
   element.textContent = message;
   element.dataset.state = state;
 }
 
-function isAuthorizedAdmin(user) {
-  return user.emailVerified && user.email?.toLowerCase() === adminEmail.toLowerCase();
+function setMessage(element, key, state = "") {
+  const message = messages[key];
+  if (message) setStatus(element, bilingual(message.en, message.hi), state);
+}
+
+function applyLanguage() {
+  document.documentElement.lang = currentLanguage;
+  document.querySelectorAll("[data-en][data-hi]").forEach((element) => {
+    element.innerHTML = element.dataset[currentLanguage];
+  });
+  languageButton.textContent = currentLanguage === "en" ? "हिंदी" : "English";
+  languageButton.setAttribute(
+    "aria-label",
+    currentLanguage === "en"
+      ? "हिंदी — Switch language to Hindi"
+      : "English — Switch language to English",
+  );
+  renderBookings();
+  renderEvents();
 }
 
 function formatTimestamp(timestamp) {
-  if (!Number.isFinite(timestamp)) return "—";
-  return new Intl.DateTimeFormat(undefined, {
+  if (!Number.isFinite(Number(timestamp))) return "—";
+  return new Intl.DateTimeFormat(currentLanguage === "hi" ? "hi-IN" : "en-IN", {
     dateStyle: "medium",
     timeStyle: "short",
-  }).format(new Date(timestamp));
+    timeZone: "Asia/Kolkata",
+  }).format(new Date(Number(timestamp)));
 }
 
 function makeCell(text, className = "") {
   const cell = document.createElement("td");
-  cell.textContent = text;
+  cell.textContent = String(text ?? "");
   if (className) cell.className = className;
   return cell;
 }
 
-function renderDashboard() {
-  const totalEvents = events.length;
-  const today = new Date();
-  const todayEvents = events.filter((event) => {
-    const date = new Date(event.createdAt);
-    return date.getFullYear() === today.getFullYear()
-      && date.getMonth() === today.getMonth()
-      && date.getDate() === today.getDate();
-  }).length;
-  const counts = events.reduce((result, event) => {
-    result[event.faq] = (result[event.faq] || 0) + 1;
-    return result;
-  }, {});
-  const topQuestion = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-
-  document.querySelector("#total-events").textContent = String(totalEvents);
-  document.querySelector("#today-events").textContent = String(todayEvents);
-  document.querySelector("#top-question").textContent =
-    topQuestion ? faqLabels[topQuestion[0]] || "Other" : "—";
-  document.querySelector("#total-bookings").textContent = String(bookings.length);
-  tableBody.replaceChildren();
-  bookingsTableBody.replaceChildren();
-
-  if (bookings.length === 0) {
-    const row = document.createElement("tr");
-    const cell = makeCell("No appointment requests have been received yet.", "empty-state");
-    cell.colSpan = 7;
-    row.append(cell);
-    bookingsTableBody.append(row);
-  } else {
-    bookings.forEach((booking) => {
-      const row = document.createElement("tr");
-      row.append(
-        makeCell(booking.appointmentNumber),
-        makeCell(booking.name),
-        makeCell(booking.email),
-        makeCell(booking.phone),
-        makeCell(formatTimestamp(booking.appointmentAt)),
-        makeCell("Awaiting confirmation"),
-      );
-
-      const actionCell = document.createElement("td");
-      const deleteButton = document.createElement("button");
-      deleteButton.className = "delete-event";
-      deleteButton.type = "button";
-      deleteButton.textContent = "Delete";
-      deleteButton.setAttribute("aria-label", `Delete booking ${booking.appointmentNumber}`);
-      deleteButton.addEventListener("click", () => deleteBooking(booking.id, deleteButton));
-      actionCell.append(deleteButton);
-      row.append(actionCell);
-      bookingsTableBody.append(row);
-    });
-  }
-  document.querySelector("#bookings-count").textContent =
-    `${bookings.length} ${bookings.length === 1 ? "request" : "requests"} · Soonest requested time first`;
-
-  if (totalEvents === 0) {
-    const row = document.createElement("tr");
-    const cell = makeCell("No FAQ activity has been recorded yet.", "empty-state");
-    cell.colSpan = 4;
-    row.append(cell);
-    tableBody.append(row);
-  } else {
-    events.forEach((event) => {
-      const row = document.createElement("tr");
-      row.append(
-        makeCell(faqLabels[event.faq] || "Other"),
-        makeCell(event.language === "hi" ? "Hindi" : "English"),
-        makeCell(formatTimestamp(event.createdAt)),
-      );
-
-      const actionCell = document.createElement("td");
-      const deleteButton = document.createElement("button");
-      deleteButton.className = "delete-event";
-      deleteButton.type = "button";
-      deleteButton.textContent = "Delete";
-      deleteButton.setAttribute("aria-label", `Delete ${faqLabels[event.faq] || "FAQ"} event`);
-      deleteButton.addEventListener("click", () => deleteEvent(event.id, deleteButton));
-      actionCell.append(deleteButton);
-      row.append(actionCell);
-      tableBody.append(row);
-    });
-  }
-
-  document.querySelector("#table-count").textContent =
-    `${totalEvents} ${totalEvents === 1 ? "event" : "events"} · Sorted newest first`;
+function emptyRow(body, message, colspan) {
+  const row = document.createElement("tr");
+  const cell = makeCell(message, "empty-state");
+  cell.colSpan = colspan;
+  row.append(cell);
+  body.append(row);
 }
 
-async function loadEvents() {
-  setStatus(dashboardStatus, "Loading clinic activity…");
-  refreshButton.disabled = true;
+async function apiRequest(path, options = {}) {
+  const user = auth.currentUser;
+  const token = user ? await user.getIdToken() : null;
+  const headers = new Headers(options.headers || {});
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  const response = await fetch(path, { ...options, headers, cache: "no-store" });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(payload.error || `Request failed (${response.status}).`);
+    error.status = response.status;
+    throw error;
+  }
+  return payload;
+}
 
+function bookingQuery(page = currentPage, size = pageSize) {
+  const query = new URLSearchParams({
+    page: String(page),
+    pageSize: String(size),
+    search: searchInput.value.trim(),
+    status: statusFilter.value,
+    from: dateFrom.value,
+    to: dateTo.value,
+  });
+  return `/api/bookings?${query}`;
+}
+
+async function loadDashboard() {
+  setMessage(dashboardStatus, "loading");
+  refreshButton.disabled = true;
   try {
-    const [faqSnapshot, bookingsSnapshot] = await Promise.all([
-      get(ref(database, "clinicFaqEvents")),
-      get(ref(database, "clinicBookings")),
+    const [bookingResult, newResult, faqResult] = await Promise.all([
+      apiRequest(bookingQuery()),
+      apiRequest("/api/bookings?status=new&page=1&pageSize=1"),
+      apiRequest("/api/faq-events"),
     ]);
-    const faqData = faqSnapshot.exists() ? faqSnapshot.val() : {};
-    const bookingData = bookingsSnapshot.exists() ? bookingsSnapshot.val() : {};
-    events = Object.entries(faqData)
-      .map(([id, value]) => ({
-        id,
-        faq: value?.faq,
-        language: value?.language,
-        createdAt: Number(value?.createdAt),
-      }))
-      .sort((a, b) => b.createdAt - a.createdAt);
-    bookings = Object.entries(bookingData)
-      .map(([id, value]) => ({
-        id,
-        appointmentNumber: String(value?.appointmentNumber || ""),
-        name: String(value?.name || ""),
-        email: String(value?.email || ""),
-        phone: String(value?.phone || ""),
-        appointmentAt: Number(value?.appointmentAt),
-      }))
-      .sort((a, b) => a.appointmentAt - b.appointmentAt);
-    renderDashboard();
+    currentBookings = bookingResult.items;
+    totalBookings = bookingResult.total;
+    retentionDays = bookingResult.retentionDays;
+    events = faqResult.items;
+    document.querySelector("#total-bookings").textContent = String(newResult.total);
+    const banner = document.querySelector("#new-request-banner");
+    banner.hidden = newResult.total === 0;
+    banner.textContent = bilingual(
+      `${newResult.total} new appointment request${newResult.total === 1 ? "" : "s"} need first contact.`,
+      `${newResult.total} नए अपॉइंटमेंट अनुरोध${newResult.total === 1 ? " को" : "ों को"} पहले संपर्क की आवश्यकता है।`,
+    );
+    renderBookings();
+    renderEvents();
+    renderRetention();
     setStatus(dashboardStatus, "");
   } catch (error) {
-    console.error("Could not load clinic activity.", error);
-    setStatus(
-      dashboardStatus,
-      "Could not load clinic activity. Check the Firebase Auth provider and database access rules.",
-      "error",
-    );
+    console.error("Could not load clinic data.", error);
+    if (error.status === 401 || error.status === 403) {
+      setMessage(authStatus, "unauthorized", "error");
+      await signOut(auth);
+      return;
+    }
+    setMessage(dashboardStatus, "loadError", "error");
   } finally {
     refreshButton.disabled = false;
   }
 }
 
-async function deleteBooking(bookingId, button) {
-  const booking = bookings.find((entry) => entry.id === bookingId);
-  if (!booking || !window.confirm(`Delete appointment request ${booking.appointmentNumber}? This cannot be undone.`)) {
-    return;
+function renderBookings() {
+  if (!bookingsTableBody) return;
+  bookingsTableBody.replaceChildren();
+  if (currentBookings.length === 0) {
+    emptyRow(
+      bookingsTableBody,
+      bilingual("No appointment requests match these filters.", "इन फ़िल्टर से कोई अपॉइंटमेंट अनुरोध नहीं मिला।"),
+      7,
+    );
+  } else {
+    currentBookings.forEach((booking) => {
+      const row = document.createElement("tr");
+      const contactCell = document.createElement("td");
+      const email = document.createElement("span");
+      email.className = "booking-email";
+      email.textContent = booking.email || bilingual("No email provided", "ईमेल नहीं दिया");
+      const phone = document.createElement("span");
+      phone.className = "booking-phone";
+      phone.textContent = booking.phone;
+      const actionLinks = document.createElement("div");
+      actionLinks.className = "booking-contact-links";
+      const callLink = document.createElement("a");
+      callLink.href = `tel:${booking.phone}`;
+      callLink.textContent = bilingual("Call", "कॉल");
+      const whatsappLink = document.createElement("a");
+      const phoneDigits = String(booking.phone).replace(/\D/g, "");
+      whatsappLink.href = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(
+        bilingual(
+          `Hello ${booking.name}, we are contacting you about appointment request ${booking.appointmentNumber}.`,
+          `नमस्ते ${booking.name}, हम आपके अपॉइंटमेंट अनुरोध ${booking.appointmentNumber} के बारे में संपर्क कर रहे हैं।`,
+        ),
+      )}`;
+      whatsappLink.target = "_blank";
+      whatsappLink.rel = "noreferrer";
+      whatsappLink.textContent = "WhatsApp";
+      actionLinks.append(callLink, whatsappLink);
+      contactCell.append(phone, email, actionLinks);
+
+      const statusCell = document.createElement("td");
+      const statusSelect = document.createElement("select");
+      statusSelect.className = "booking-row-status";
+      statusSelect.setAttribute("aria-label", bilingual(
+        `Status for ${booking.appointmentNumber}`,
+        `${booking.appointmentNumber} की स्थिति`,
+      ));
+      [booking.status, ...(allowedNextStatuses[booking.status] || [])].forEach((value) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = bilingual(statuses[value].en, statuses[value].hi);
+        statusSelect.append(option);
+      });
+      statusSelect.value = statuses[booking.status] ? booking.status : "new";
+      const notes = document.createElement("textarea");
+      notes.className = "booking-notes";
+      notes.rows = 2;
+      notes.maxLength = 2000;
+      notes.value = booking.notes || "";
+      notes.setAttribute("aria-label", bilingual(
+        `Private notes for ${booking.appointmentNumber}`,
+        `${booking.appointmentNumber} के निजी नोट्स`,
+      ));
+      const saveButton = document.createElement("button");
+      saveButton.type = "button";
+      saveButton.className = "booking-save-button";
+      saveButton.textContent = bilingual("Save", "सहेजें");
+      saveButton.addEventListener("click", () => updateBooking(booking, statusSelect, notes, saveButton));
+      statusCell.append(statusSelect, notes, saveButton);
+
+      const actionCell = document.createElement("td");
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "delete-event";
+      deleteButton.textContent = bilingual("Delete", "हटाएँ");
+      deleteButton.setAttribute("aria-label", bilingual(
+        `Delete booking ${booking.appointmentNumber}`,
+        `बुकिंग ${booking.appointmentNumber} हटाएँ`,
+      ));
+      deleteButton.addEventListener("click", () => deleteBooking(booking));
+      actionCell.append(deleteButton);
+
+      row.append(
+        makeCell(booking.appointmentNumber),
+        makeCell(booking.name),
+        contactCell,
+        makeCell(formatTimestamp(Number(booking.appointmentAt))),
+        makeCell(booking.reason || "—"),
+        statusCell,
+        actionCell,
+      );
+      bookingsTableBody.append(row);
+    });
   }
 
+  const pageCount = Math.max(1, Math.ceil(totalBookings / pageSize));
+  document.querySelector("#bookings-count").textContent = bilingual(
+    `${totalBookings} request${totalBookings === 1 ? "" : "s"} · Sorted by requested time`,
+    `${totalBookings} अनुरोध · माँगे गए समय के अनुसार क्रमबद्ध`,
+  );
+  document.querySelector("#bookings-page").textContent =
+    bilingual(`Page ${currentPage} of ${pageCount}`, `पृष्ठ ${currentPage} / ${pageCount}`);
+  document.querySelector("#bookings-prev").disabled = currentPage <= 1;
+  document.querySelector("#bookings-next").disabled = currentPage >= pageCount;
+}
+
+function renderEvents() {
+  if (!tableBody) return;
+  tableBody.replaceChildren();
+  const from = dateFromTimestamp(document.querySelector("#faq-date-from").value, false);
+  const to = dateFromTimestamp(document.querySelector("#faq-date-to").value, true);
+  const filtered = events.filter((event) => {
+    const time = Number(event.createdAt);
+    return (from === null || time >= from) && (to === null || time <= to);
+  });
+  if (filtered.length === 0) {
+    emptyRow(tableBody, bilingual("No FAQ activity in this date range.", "इस तारीख़ सीमा में कोई FAQ गतिविधि नहीं है।"), 4);
+  } else {
+    filtered.forEach((event) => {
+      const label = faqLabels[event.faq] || { en: "Other", hi: "अन्य" };
+      const language = event.language === "hi" ? bilingual("Hindi", "हिंदी") : bilingual("English", "अंग्रेज़ी");
+      const row = document.createElement("tr");
+      row.append(
+        makeCell(bilingual(label.en, label.hi)),
+        makeCell(language),
+        makeCell(formatTimestamp(Number(event.createdAt))),
+      );
+      const actionCell = document.createElement("td");
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "delete-event";
+      deleteButton.textContent = bilingual("Delete", "हटाएँ");
+      deleteButton.setAttribute("aria-label", bilingual(
+        `Delete ${label.en} FAQ event`,
+        `${label.hi} FAQ गतिविधि हटाएँ`,
+      ));
+      deleteButton.addEventListener("click", () => deleteFaqEvent(event));
+      actionCell.append(deleteButton);
+      row.append(actionCell);
+      tableBody.append(row);
+    });
+  }
+  document.querySelector("#total-events").textContent = String(filtered.length);
+  const today = new Date();
+  const todayCount = filtered.filter((event) => {
+    const eventDate = new Date(Number(event.createdAt));
+    return eventDate.toDateString() === today.toDateString();
+  }).length;
+  document.querySelector("#today-events").textContent = String(todayCount);
+  const counts = filtered.reduce((result, event) => {
+    result[event.faq] = (result[event.faq] || 0) + 1;
+    return result;
+  }, {});
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  const topLabel = top ? faqLabels[top[0]] : null;
+  document.querySelector("#top-question").textContent = topLabel
+    ? bilingual(topLabel.en, topLabel.hi)
+    : "—";
+  document.querySelector("#table-count").textContent = bilingual(
+    `${filtered.length} event${filtered.length === 1 ? "" : "s"} · Sorted newest first`,
+    `${filtered.length} गतिविधियाँ · नई से पुरानी`,
+  );
+}
+
+async function updateBooking(booking, statusSelect, notes, button) {
   button.disabled = true;
-  setStatus(dashboardStatus, "Deleting appointment request…");
   try {
-    await remove(ref(database, `clinicBookings/${bookingId}`));
-    bookings = bookings.filter((entry) => entry.id !== bookingId);
-    renderDashboard();
-    setStatus(dashboardStatus, "Appointment request deleted.", "success");
+    await apiRequest("/api/bookings", {
+      method: "PATCH",
+      body: JSON.stringify({
+        id: booking.id,
+        status: statusSelect.value,
+        notes: notes.value,
+      }),
+    });
+    await loadDashboard();
+    setMessage(dashboardStatus, "saved", "success");
+  } catch (error) {
+    console.error("Could not update appointment request.", error);
+    setStatus(
+      dashboardStatus,
+      bilingual("Could not save this update. Please try again.", "यह अपडेट सहेजा नहीं जा सका। कृपया दोबारा कोशिश करें।"),
+      "error",
+    );
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function deleteBooking(booking) {
+  const confirmed = window.confirm(bilingual(
+    `Delete appointment request ${booking.appointmentNumber}? This cannot be undone.`,
+    `अपॉइंटमेंट अनुरोध ${booking.appointmentNumber} हटाएँ? यह वापस नहीं किया जा सकता।`,
+  ));
+  if (!confirmed) return;
+  try {
+    await apiRequest("/api/bookings", {
+      method: "DELETE",
+      body: JSON.stringify({ id: booking.id }),
+    });
+    await loadDashboard();
+    setMessage(dashboardStatus, "deleted", "success");
   } catch (error) {
     console.error("Could not delete the appointment request.", error);
-    setStatus(dashboardStatus, "Could not delete this request. Check your admin access.", "error");
-    button.disabled = false;
+    setStatus(dashboardStatus, bilingual("Could not delete this request.", "यह अनुरोध हटाया नहीं जा सका।"), "error");
   }
 }
 
-async function deleteEvent(eventId, button) {
-  if (!window.confirm("Delete this FAQ activity record? This cannot be undone.")) return;
-
-  button.disabled = true;
-  setStatus(dashboardStatus, "Deleting activity…");
+async function deleteFaqEvent(event) {
+  if (!window.confirm(bilingual(
+    "Delete this FAQ activity record? This cannot be undone.",
+    "यह FAQ गतिविधि रिकॉर्ड हटाएँ? यह वापस नहीं किया जा सकता।",
+  ))) return;
   try {
-    await remove(ref(database, `clinicFaqEvents/${eventId}`));
-    events = events.filter((event) => event.id !== eventId);
-    renderDashboard();
-    setStatus(dashboardStatus, "Activity record deleted.", "success");
+    await apiRequest("/api/faq-events", {
+      method: "DELETE",
+      body: JSON.stringify({ id: event.id }),
+    });
+    events = events.filter((item) => item.id !== event.id);
+    renderEvents();
+    setStatus(dashboardStatus, bilingual("FAQ activity deleted.", "FAQ गतिविधि हटाई गई।"), "success");
   } catch (error) {
     console.error("Could not delete the FAQ activity record.", error);
-    setStatus(dashboardStatus, "Could not delete this record. Check your admin access.", "error");
-    button.disabled = false;
+    setStatus(dashboardStatus, bilingual("Could not delete this FAQ activity.", "यह FAQ गतिविधि हटाई नहीं जा सकी।"), "error");
   }
 }
 
-function exportCsv() {
-  const rows = [
-    ["Question", "Language", "Created at"],
-    ...events.map((event) => [
-      faqLabels[event.faq] || "Other",
-      event.language === "hi" ? "Hindi" : "English",
-      Number.isFinite(event.createdAt) ? new Date(event.createdAt).toISOString() : "",
-    ]),
-  ];
-  const csv = rows
-    .map((row) => row.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(","))
-    .join("\r\n");
+async function exportCsv() {
+  try {
+    const allBookings = [];
+    const first = await apiRequest(bookingQuery(1, 100));
+    allBookings.push(...first.items);
+    const pageCount = Math.ceil(first.total / first.pageSize);
+    for (let page = 2; page <= pageCount; page += 1) {
+      const result = await apiRequest(bookingQuery(page, 100));
+      allBookings.push(...result.items);
+    }
+    const headers = [
+      "Appointment number",
+      "Name",
+      "Email",
+      "Phone",
+      "Requested time",
+      "Reason",
+      "Status",
+      "Notes",
+      "Created at",
+    ];
+    const rows = allBookings.map((booking) => [
+      booking.appointmentNumber,
+      booking.name,
+      booking.email,
+      booking.phone,
+      new Date(Number(booking.appointmentAt)).toISOString(),
+      booking.reason,
+      booking.status,
+      booking.notes,
+      new Date(Number(booking.createdAt)).toISOString(),
+    ]);
+    const csv = [headers, ...rows]
+      .map((row) => row.map(csvCell).join(","))
+      .join("\r\n");
+    downloadCsv(csv, "patidar-clinic-appointment-requests.csv");
+  } catch (error) {
+    console.error("Could not export appointment requests.", error);
+    setStatus(dashboardStatus, bilingual("Could not export requests. Please retry.", "अनुरोध निर्यात नहीं हो सके। कृपया दोबारा कोशिश करें।"), "error");
+  }
+}
+
+function csvCell(value) {
+  let text = String(value ?? "");
+  if (/^[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replaceAll('"', '""')}"`;
+}
+
+function downloadCsv(csv, filename) {
   const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = "patidar-clinic-faq-activity.csv";
+  anchor.download = filename;
   anchor.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+async function exportFaqCsv() {
+  const rows = [
+    ["Question", "Language", "Created at"],
+    ...events.map((event) => [
+      (faqLabels[event.faq] || { en: "Other" }).en,
+      event.language === "hi" ? "Hindi" : "English",
+      Number.isFinite(Number(event.createdAt)) ? new Date(Number(event.createdAt)).toISOString() : "",
+    ]),
+  ];
+  downloadCsv(rows.map((row) => row.map(csvCell).join(",")).join("\r\n"), "patidar-clinic-faq-activity.csv");
+}
+
+function renderRetention() {
+  const section = document.querySelector("#retention-card");
+  section.hidden = !retentionDays;
+  if (!retentionDays) return;
+  document.querySelector("#retention-note").textContent = bilingual(
+    `Requests older than ${retentionDays} days are automatically removed by the scheduled retention job.`,
+    `${retentionDays} दिनों से पुराने अनुरोध निर्धारित डेटा-हटाने की प्रक्रिया से अपने-आप मिटा दिए जाते हैं।`,
+  );
+}
+
+async function cleanupOldBookings() {
+  if (!retentionDays) return;
+  if (!window.confirm(bilingual(
+    `Permanently delete all requests older than ${retentionDays} days?`,
+    `${retentionDays} दिनों से पुराने सभी अनुरोध हमेशा के लिए हटाएँ?`,
+  ))) return;
+  try {
+    const result = await apiRequest("/api/bookings", {
+      method: "DELETE",
+      body: JSON.stringify({ olderThanDays: retentionDays }),
+    });
+    setStatus(
+      dashboardStatus,
+      bilingual(`${result.deleted} old request(s) deleted.`, `${result.deleted} पुराने अनुरोध हटाए गए।`),
+      "success",
+    );
+    await loadDashboard();
+  } catch (error) {
+    console.error("Could not remove old booking data.", error);
+    setStatus(dashboardStatus, bilingual("Could not remove old data.", "पुराना डेटा हटाया नहीं जा सका।"), "error");
+  }
+}
+
+function dateFromTimestamp(value, endOfDay) {
+  if (!value) return null;
+  const timestamp = new Date(`${value}T${endOfDay ? "23:59:59.999" : "00:00:00.000"}`).getTime();
+  return Number.isFinite(timestamp) ? timestamp : null;
+}
+
+function resetInactivityTimeout() {
+  window.clearTimeout(inactivityTimer);
+  inactivityTimer = window.setTimeout(async () => {
+    await signOut(auth);
+    setStatus(authStatus, bilingual(
+      "You were signed out after 15 minutes without activity.",
+      "15 मिनट तक गतिविधि न होने के कारण आपको साइन आउट कर दिया गया।",
+    ));
+  }, 15 * 60 * 1000);
+}
+
 signInButton.addEventListener("click", async () => {
   signInButton.disabled = true;
-  setStatus(authStatus, "Opening Google sign-in…");
+  setStatus(authStatus, bilingual("Opening Google sign-in…", "Google साइन इन खुल रहा है…"));
   try {
     await signInWithPopup(auth, new GoogleAuthProvider());
     setStatus(authStatus, "");
   } catch (error) {
     console.error("Google admin sign-in failed.", error);
-    setStatus(
-      authStatus,
-      "Sign-in failed. Confirm Google sign-in is enabled and this domain is authorized in Firebase.",
-      "error",
-    );
+    setMessage(authStatus, "signInError", "error");
   } finally {
     signInButton.disabled = false;
   }
@@ -272,32 +554,63 @@ signInButton.addEventListener("click", async () => {
 signOutButton.addEventListener("click", async () => {
   try {
     await signOut(auth);
+    window.clearTimeout(inactivityTimer);
   } catch (error) {
     console.error("Could not sign out the admin.", error);
-    setStatus(dashboardStatus, "Sign out failed. Please try again.", "error");
+    setStatus(dashboardStatus, bilingual("Sign out failed. Please try again.", "साइन आउट विफल हुआ। कृपया दोबारा कोशिश करें।"), "error");
   }
 });
 
-refreshButton.addEventListener("click", loadEvents);
+languageButton.addEventListener("click", () => {
+  currentLanguage = currentLanguage === "en" ? "hi" : "en";
+  applyLanguage();
+});
+refreshButton.addEventListener("click", loadDashboard);
 exportButton.addEventListener("click", exportCsv);
+document.querySelector("#export-faq").addEventListener("click", exportFaqCsv);
+document.querySelector("#bookings-prev").addEventListener("click", () => {
+  if (currentPage > 1) {
+    currentPage -= 1;
+    loadDashboard();
+  }
+});
+document.querySelector("#bookings-next").addEventListener("click", () => {
+  if (currentPage < Math.ceil(totalBookings / pageSize)) {
+    currentPage += 1;
+    loadDashboard();
+  }
+});
+document.querySelector("#cleanup-bookings").addEventListener("click", cleanupOldBookings);
+document.querySelector("#faq-date-from").addEventListener("change", renderEvents);
+document.querySelector("#faq-date-to").addEventListener("change", renderEvents);
+[statusFilter, dateFrom, dateTo].forEach((input) => {
+  input.addEventListener("change", () => {
+    currentPage = 1;
+    loadDashboard();
+  });
+});
+searchInput.addEventListener("input", () => {
+  window.clearTimeout(searchTimer);
+  searchTimer = window.setTimeout(() => {
+    currentPage = 1;
+    loadDashboard();
+  }, 300);
+});
+["pointerdown", "keydown", "touchstart"].forEach((eventName) => {
+  document.addEventListener(eventName, resetInactivityTimeout, { passive: true });
+});
 
+applyLanguage();
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
+    window.clearTimeout(inactivityTimer);
     loginView.hidden = false;
     dashboardView.hidden = true;
     return;
   }
-
-  if (!isAuthorizedAdmin(user)) {
-    await signOut(auth);
-    loginView.hidden = false;
-    dashboardView.hidden = true;
-    setStatus(authStatus, "This Google account is not authorized to use the admin panel.", "error");
-    return;
-  }
-
   loginView.hidden = true;
   dashboardView.hidden = false;
-  document.querySelector("#admin-identity").textContent = user.email;
-  await loadEvents();
+  document.querySelector("#admin-identity").textContent = user.email || "";
+  resetInactivityTimeout();
+  await loadDashboard();
 });

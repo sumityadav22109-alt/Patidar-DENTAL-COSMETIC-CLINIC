@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#f8f7f2" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Clinic Admin | Patidar Dental Clinic</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="admin.css" />
     <script type="module" src="admin.js"></script>
@@ -22,26 +23,28 @@
           </span>
           <span class="brand-copy"><strong>Patidar</strong><span>CLINIC ADMIN</span></span>
         </a>
-        <a class="back-link" href="index.html">← <span>Back to website</span></a>
+        <div class="admin-header-actions">
+          <button class="language-toggle" id="language-toggle" type="button" aria-label="Switch language to Hindi">हिंदी</button>
+          <a class="back-link" href="index.html" data-en="← Back to website" data-hi="← वेबसाइट पर वापस">← Back to website</a>
+        </div>
       </div>
     </header>
 
     <main class="container admin-main">
       <section class="admin-intro">
-        <p class="eyebrow"><span class="eyebrow-line"></span>PRIVATE DASHBOARD</p>
-        <h1>Clinic <em>insights.</em></h1>
-        <p>Review appointment requests and anonymous FAQ activity. Only the authorized clinic admin can access this dashboard.</p>
+        <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="PRIVATE DASHBOARD" data-hi="निजी डैशबोर्ड">PRIVATE DASHBOARD</span></p>
+        <h1 data-en="Clinic <em>insights.</em>" data-hi="क्लिनिक की <em>जानकारी।</em>">Clinic <em>insights.</em></h1>
+        <p data-en="Review appointment requests and anonymous FAQ activity. Customer details are served only after server-side Google account authorization." data-hi="अपॉइंटमेंट अनुरोध और गुमनाम FAQ गतिविधि देखें। ग्राहक विवरण केवल सर्वर द्वारा Google खाते की अनुमति जाँचने के बाद दिखते हैं।">Review appointment requests and anonymous FAQ activity. Customer details are served only after server-side Google account authorization.</p>
       </section>
 
       <section class="admin-login-card" id="login-view">
         <div class="login-icon" aria-hidden="true">
           <svg viewBox="0 0 32 32" fill="none"><path d="M9 14V10a7 7 0 0 1 14 0v4m-16 0h18v14H7V14Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="21" r="1.5" fill="currentColor"/><path d="M16 22.5V25" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </div>
-        <h2>Admin sign in</h2>
-        <p>Continue with the authorized Google account to view clinic activity and appointment requests.</p>
+        <h2 data-en="Admin sign in" data-hi="एडमिन साइन इन">Admin sign in</h2>
+        <p data-en="Continue with a Google account that the clinic owner has added to the server-side admin allowlist." data-hi="उस Google खाते से जारी रखें जिसे क्लिनिक मालिक ने सर्वर-साइड एडमिन अनुमति सूची में जोड़ा है।">Continue with a Google account that the clinic owner has added to the server-side admin allowlist.</p>
         <button class="button" id="google-sign-in" type="button">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="#4285F4" d="M19.6 10.23c0-.68-.06-1.36-.18-2.02H10v3.83h5.39a4.62 4.62 0 0 1-2 3.03v2.48h3.23c1.9-1.75 2.98-4.33 2.98-7.32Z"/><path fill="#34A853" d="M10 20c2.7 0 4.97-.9 6.63-2.45l-3.23-2.48c-.9.6-2.05.95-3.4.95-2.6 0-4.8-1.76-5.6-4.12H1.06v2.55A10 10 0 0 0 10 20Z"/><path fill="#FBBC05" d="M4.4 11.9a6 6 0 0 1 0-3.8V5.55H1.06a10 10 0 0 0 0 8.9L4.4 11.9Z"/><path fill="#EA4335" d="M10 3.98c1.47 0 2.78.5 3.82 1.5l2.86-2.86C14.96 1.02 12.7 0 10 0a10 10 0 0 0-8.94 5.55L4.4 8.1C5.2 5.74 7.4 3.98 10 3.98Z"/></svg>
-          <span>Sign in with Google</span>
+          <span data-en="Sign in with Google" data-hi="Google से साइन इन करें">Sign in with Google</span>
         </button>
         <p class="admin-status" id="auth-status" role="status" aria-live="polite"></p>
       </section>
@@ -49,89 +52,135 @@
       <section id="dashboard-view" hidden>
         <div class="dashboard-bar">
           <div>
-            <p class="signed-in-label">SIGNED IN AS</p>
+            <p class="signed-in-label" data-en="SIGNED IN AS" data-hi="साइन इन किया है">SIGNED IN AS</p>
             <p class="signed-in-email" id="admin-identity"></p>
           </div>
           <div class="dashboard-actions">
-            <button class="button button-outline" id="refresh-events" type="button">Refresh</button>
-            <button class="button button-outline" id="export-events" type="button">Export CSV</button>
-            <button class="sign-out-button" id="sign-out" type="button">Sign out</button>
+            <button class="button button-outline" id="refresh-events" type="button" data-en="Refresh" data-hi="रिफ़्रेश">Refresh</button>
+            <button class="button button-outline" id="export-events" type="button" data-en="Export CSV" data-hi="CSV डाउनलोड करें">Export CSV</button>
+            <button class="sign-out-button" id="sign-out" type="button" data-en="Sign out" data-hi="साइन आउट">Sign out</button>
           </div>
         </div>
 
         <p class="admin-status dashboard-status" id="dashboard-status" role="status" aria-live="polite"></p>
+        <div class="new-request-banner" id="new-request-banner" hidden aria-live="polite"></div>
 
         <div class="stat-grid" aria-label="Clinic activity summary">
           <article class="stat-card">
-            <span class="stat-label">TOTAL FAQ EVENTS</span>
+            <span class="stat-label" data-en="TOTAL FAQ EVENTS" data-hi="कुल FAQ गतिविधियाँ">TOTAL FAQ EVENTS</span>
             <strong id="total-events">—</strong>
-            <span class="stat-caption">All recorded selections</span>
+            <span class="stat-caption" data-en="All recorded selections" data-hi="सभी दर्ज चयन">All recorded selections</span>
           </article>
           <article class="stat-card">
-            <span class="stat-label">TODAY</span>
+            <span class="stat-label" data-en="TODAY" data-hi="आज">TODAY</span>
             <strong id="today-events">—</strong>
-            <span class="stat-caption">Selections today</span>
+            <span class="stat-caption" data-en="Selections today" data-hi="आज के चयन">Selections today</span>
           </article>
           <article class="stat-card">
-            <span class="stat-label">MOST ASKED</span>
+            <span class="stat-label" data-en="MOST ASKED" data-hi="सबसे अधिक पूछा गया">MOST ASKED</span>
             <strong class="stat-topic" id="top-question">—</strong>
-            <span class="stat-caption">Most selected FAQ</span>
+            <span class="stat-caption" data-en="Most selected FAQ" data-hi="सबसे अधिक चुना गया FAQ">Most selected FAQ</span>
           </article>
           <article class="stat-card">
-            <span class="stat-label">BOOKING REQUESTS</span>
+            <span class="stat-label" data-en="NEW REQUESTS" data-hi="नए अनुरोध">NEW REQUESTS</span>
             <strong id="total-bookings">—</strong>
-            <span class="stat-caption">Awaiting clinic confirmation</span>
+            <span class="stat-caption" data-en="Awaiting first contact" data-hi="पहले संपर्क की प्रतीक्षा में">Awaiting first contact</span>
           </article>
         </div>
 
         <section class="activity-card appointment-card" aria-labelledby="bookings-title">
           <div class="activity-header">
             <div>
-              <p class="eyebrow"><span class="eyebrow-line"></span>PRIVATE CUSTOMER DETAILS</p>
-              <h2 id="bookings-title">Appointment requests</h2>
+              <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="PRIVATE CUSTOMER DETAILS" data-hi="निजी ग्राहक विवरण">PRIVATE CUSTOMER DETAILS</span></p>
+              <h2 id="bookings-title" data-en="Appointment requests" data-hi="अपॉइंटमेंट अनुरोध">Appointment requests</h2>
             </div>
-            <p class="activity-note">Contact the customer to confirm the requested time.</p>
+            <p class="activity-note" data-en="Contact the customer to confirm the requested time." data-hi="अनुरोधित समय की पुष्टि के लिए ग्राहक से संपर्क करें।">Contact the customer to confirm the requested time.</p>
+          </div>
+          <div class="admin-filters" aria-label="Appointment request filters">
+            <label><span data-en="Search" data-hi="खोजें">Search</span><input id="booking-search" type="search" autocomplete="off" /></label>
+            <label><span data-en="Status" data-hi="स्थिति">Status</span>
+              <select id="booking-status-filter">
+                <option value="" data-en="All statuses" data-hi="सभी स्थितियाँ">All statuses</option>
+                <option value="new" data-en="New" data-hi="नया">New</option>
+                <option value="contacted" data-en="Contacted" data-hi="संपर्क किया">Contacted</option>
+                <option value="confirmed" data-en="Confirmed" data-hi="पुष्टि हुई">Confirmed</option>
+                <option value="completed" data-en="Completed" data-hi="पूरा हुआ">Completed</option>
+                <option value="cancelled" data-en="Cancelled" data-hi="रद्द">Cancelled</option>
+                <option value="no-show" data-en="No-show" data-hi="नहीं आए">No-show</option>
+              </select>
+            </label>
+            <label><span data-en="From date" data-hi="इस तारीख से">From date</span><input id="booking-date-from" type="date" /></label>
+            <label><span data-en="To date" data-hi="इस तारीख तक">To date</span><input id="booking-date-to" type="date" /></label>
           </div>
           <div class="table-wrap">
-            <table>
+            <table class="booking-table">
               <thead>
                 <tr>
-                  <th>APPOINTMENT NO.</th>
-                  <th>CUSTOMER</th>
-                  <th>EMAIL</th>
-                  <th>MOBILE</th>
-                  <th>REQUESTED TIME</th>
-                  <th>STATUS</th>
-                  <th><span class="sr-only">Actions</span></th>
+                  <th data-en="APPOINTMENT NO." data-hi="अपॉइंटमेंट नंबर">APPOINTMENT NO.</th>
+                  <th data-en="CUSTOMER" data-hi="ग्राहक">CUSTOMER</th>
+                  <th data-en="CONTACT" data-hi="संपर्क">CONTACT</th>
+                  <th data-en="REQUESTED TIME" data-hi="अनुरोधित समय">REQUESTED TIME</th>
+                  <th data-en="REASON" data-hi="कारण">REASON</th>
+                  <th data-en="STATUS / NOTES" data-hi="स्थिति / नोट्स">STATUS / NOTES</th>
+                  <th><span class="sr-only" data-en="Actions" data-hi="कार्रवाई">Actions</span></th>
                 </tr>
               </thead>
               <tbody id="bookings-table">
-                <tr><td class="empty-state" colspan="7">Sign in to load appointment requests.</td></tr>
+                <tr><td class="empty-state" colspan="7" data-en="Sign in to load appointment requests." data-hi="अपॉइंटमेंट अनुरोध देखने के लिए साइन इन करें।">Sign in to load appointment requests.</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="table-footer" id="bookings-count">Customer details are visible only to the authorized clinic admin.</p>
+          <div class="table-controls">
+            <p class="table-footer" id="bookings-count" data-en="Customer details are visible only to authorized admins." data-hi="ग्राहक विवरण केवल अधिकृत एडमिन देख सकते हैं।">Customer details are visible only to authorized admins.</p>
+            <div class="pagination-controls">
+              <button class="button button-outline" id="bookings-prev" type="button" data-en="Previous" data-hi="पिछला">Previous</button>
+              <span id="bookings-page" aria-live="polite"></span>
+              <button class="button button-outline" id="bookings-next" type="button" data-en="Next" data-hi="अगला">Next</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="activity-card retention-card" id="retention-card" hidden>
+          <div class="activity-header">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="DATA RETENTION" data-hi="डेटा रखने की अवधि">DATA RETENTION</span></p>
+              <h2 data-en="Old request cleanup" data-hi="पुराने अनुरोध हटाना">Old request cleanup</h2>
+            </div>
+            <p class="activity-note" id="retention-note"></p>
+          </div>
+          <div class="retention-actions">
+            <button class="button button-outline" id="cleanup-bookings" type="button" data-en="Delete requests past retention" data-hi="अवधि से पुराने अनुरोध हटाएँ">Delete requests past retention</button>
+          </div>
         </section>
 
         <section class="activity-card" aria-labelledby="activity-title">
           <div class="activity-header">
             <div>
-              <p class="eyebrow"><span class="eyebrow-line"></span>WEBSITE ACTIVITY</p>
-              <h2 id="activity-title">FAQ selections</h2>
+              <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="WEBSITE ACTIVITY" data-hi="वेबसाइट गतिविधि">WEBSITE ACTIVITY</span></p>
+              <h2 id="activity-title" data-en="FAQ selections" data-hi="FAQ चयन">FAQ selections</h2>
             </div>
-            <p class="activity-note">FAQ selections are anonymous. Booking details are kept separately.</p>
+            <p class="activity-note" data-en="FAQ selections are anonymous. Booking details are kept separately." data-hi="FAQ चयन गुमनाम हैं। बुकिंग विवरण अलग रखे जाते हैं।">FAQ selections are anonymous. Booking details are kept separately.</p>
+          </div>
+          <div class="faq-date-filter">
+            <label for="faq-date-from" data-en="From date" data-hi="इस तारीख से">From date</label>
+            <input id="faq-date-from" type="date" />
+            <label for="faq-date-to" data-en="To date" data-hi="इस तारीख तक">To date</label>
+            <input id="faq-date-to" type="date" />
           </div>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>QUESTION</th><th>LANGUAGE</th><th>TIME</th><th><span class="sr-only">Actions</span></th></tr>
+                <tr><th data-en="QUESTION" data-hi="सवाल">QUESTION</th><th data-en="LANGUAGE" data-hi="भाषा">LANGUAGE</th><th data-en="TIME" data-hi="समय">TIME</th><th><span class="sr-only" data-en="Actions" data-hi="कार्रवाई">Actions</span></th></tr>
               </thead>
               <tbody id="events-table">
-                <tr><td class="empty-state" colspan="4">Sign in to load activity.</td></tr>
+                <tr><td class="empty-state" colspan="4" data-en="Sign in to load activity." data-hi="गतिविधि देखने के लिए साइन इन करें।">Sign in to load activity.</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="table-footer" id="table-count">Activity is private to the authorized admin.</p>
+          <div class="retention-actions">
+            <button class="button button-outline" id="export-faq" type="button" data-en="Export FAQ CSV" data-hi="FAQ CSV डाउनलोड करें">Export FAQ CSV</button>
+          </div>
+          <p class="table-footer" id="table-count" data-en="Activity is private to the authorized admin." data-hi="गतिविधि केवल अधिकृत एडमिन के लिए है।">Activity is private to the authorized admin.</p>
         </section>
       </section>
     </main>

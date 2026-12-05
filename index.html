@@ -8,22 +8,56 @@
       content="Patidar Multi-speciality Cosmetic and Dental Clinic in Silicon City, Indore. Call 099933 50183 or get directions."
     />
     <meta name="theme-color" content="#f8f7f2" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Dentist in Silicon City, Indore | Patidar Dental Clinic" />
+    <meta property="og:description" content="Contact Patidar Dental & Cosmetic Clinic in Silicon City, Indore to ask about dental care or request an appointment." />
+    <meta property="og:url" content="https://patidar-dental-cosmetic-clinic.vercel.app/" />
+    <meta property="og:site_name" content="Patidar Dental & Cosmetic Clinic" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Dentist in Silicon City, Indore | Patidar Dental Clinic" />
+    <meta name="twitter:description" content="Contact Patidar Dental & Cosmetic Clinic in Silicon City, Indore to ask about dental care or request an appointment." />
+    <link rel="canonical" href="https://patidar-dental-cosmetic-clinic.vercel.app/" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="site.webmanifest" />
     <title>Patidar Dental Clinic | Silicon City, Indore</title>
-    <link rel="stylesheet" href="styles.css" />
-    <script src="script.js" defer></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["Dentist", "LocalBusiness"],
+        "name": "Patidar Multi-speciality Cosmetic and Dental Clinic",
+        "url": "https://patidar-dental-cosmetic-clinic.vercel.app/",
+        "telephone": "+919993350183",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "A -17, Silicon City",
+          "addressLocality": "Indore",
+          "addressRegion": "Madhya Pradesh",
+          "postalCode": "452012",
+          "addressCountry": "IN"
+        },
+        "sameAs": ["https://drsapnapatidar08.github.io/MyProfile/"],
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "5.0",
+          "reviewCount": "217"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="styles.css?v=20261205" />
+    <script type="module" src="script.js"></script>
   </head>
   <body>
-    <div class="topline">
+    <div class="topline" role="region" aria-label="Clinic contact information">
       <div class="container topline-inner">
         <span class="open-dot" aria-hidden="true"></span>
-        <span data-en="Open today · Closes at 9:30 PM" data-hi="आज खुला है · रात 9:30 बजे बंद होगा">Open today · Closes at 9:30 PM</span>
+        <span id="topline-hours" data-en="Please call to confirm today’s hours" data-hi="आज के समय की पुष्टि के लिए कॉल करें">Please call to confirm today’s hours</span>
         <a href="tel:+919993350183" data-en="Call the clinic" data-hi="क्लिनिक को कॉल करें">Call the clinic</a>
       </div>
     </div>
 
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="#home" aria-label="Patidar Dental Clinic home">
+        <a class="brand" href="#home">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 48 48" fill="none">
               <path d="M24 7c-5.8-4.1-14.2-.5-14.2 7.8 0 8.5 4.1 24.7 9 24.7 3.2 0 2.8-10.2 5.2-10.2s2 10.2 5.2 10.2c4.9 0 9-16.2 9-24.7C38.2 6.5 29.8 2.9 24 7Z" fill="currentColor"/>
@@ -31,8 +65,8 @@
             </svg>
           </span>
           <span class="brand-copy">
-            <strong>Patidar</strong>
-            <span data-en="DENTAL &amp; COSMETIC CLINIC" data-hi="डेंटल &amp; कॉस्मेटिक क्लिनिक">DENTAL &amp; COSMETIC CLINIC</span>
+            <strong class="brand-clinic-name">Patidar</strong>
+            <span class="brand-clinic-tagline" data-en="DENTAL &amp; COSMETIC CLINIC" data-hi="डेंटल &amp; कॉस्मेटिक क्लिनिक">DENTAL &amp; COSMETIC CLINIC</span>
           </span>
         </a>
 
@@ -40,10 +74,11 @@
           <span></span><span></span>
         </button>
         <nav class="navigation" id="primary-nav" aria-label="Main navigation">
-          <a href="#care" data-en="Our care" data-hi="हमारी सेवाएँ">Our care</a>
-          <a href="#about" data-en="About" data-hi="हमारे बारे में">About</a>
+          <a href="#care" data-en="Treatments" data-hi="उपचार">Treatments</a>
+          <a href="#doctor" data-en="Our doctor" data-hi="हमारी डॉक्टर">Our doctor</a>
+          <a href="#faqs" data-en="FAQs" data-hi="सवाल-जवाब">FAQs</a>
           <a href="#visit" data-en="Visit us" data-hi="यहाँ आएँ">Visit us</a>
-          <button class="language-toggle" type="button" aria-label="Switch language">हिंदी</button>
+          <button class="language-toggle" type="button" aria-label="हिंदी — Switch language to Hindi">हिंदी</button>
           <a class="button button-small" href="#appointment" data-en="Book an appointment" data-hi="अपॉइंटमेंट बुक करें">Book an appointment</a>
         </nav>
       </div>
@@ -54,7 +89,7 @@
         <div class="container hero-grid">
           <div class="hero-copy">
             <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="SILICON CITY · INDORE" data-hi="सिलिकॉन सिटी · इंदौर">SILICON CITY · INDORE</span></p>
-            <h1 data-en="A little more care for your <em>smile.</em>" data-hi="आपकी <em>मुस्कान</em> के लिए थोड़ी और देखभाल।">A little more care for your <em>smile.</em></h1>
+            <h1 data-en="Dentist in Silicon City, Indore — care for your <em>smile.</em>" data-hi="सिलिकॉन सिटी, इंदौर में डेंटिस्ट — आपकी <em>मुस्कान</em> की देखभाल।">Dentist in Silicon City, Indore — care for your <em>smile.</em></h1>
             <p class="hero-intro" data-en="Thoughtful dental and cosmetic care, close to home. We’re here to help you feel comfortable, cared for, and confident in your smile." data-hi="आपके घर के पास, ध्यानपूर्वक डेंटल और कॉस्मेटिक देखभाल। आपकी सहजता और मुस्कान का आत्मविश्वास हमारे लिए मायने रखता है।">Thoughtful dental and cosmetic care, close to home. We’re here to help you feel comfortable, cared for, and confident in your smile.</p>
             <div class="hero-actions">
               <a class="button" href="tel:+919993350183">
@@ -122,35 +157,7 @@
             </div>
             <p class="section-intro" data-en="From everyday dental needs to cosmetic consultations, find a little more comfort and care at every visit." data-hi="रोज़मर्रा की डेंटल ज़रूरतों से लेकर कॉस्मेटिक परामर्श तक, हर मुलाक़ात में पाएँ आराम और अपनापन।">From everyday dental needs to cosmetic consultations, find a little more comfort and care at every visit.</p>
           </div>
-          <div class="care-cards">
-            <article class="care-card care-card-green">
-              <span class="card-number">01</span>
-              <div class="service-icon" aria-hidden="true">
-                <svg viewBox="0 0 48 48" fill="none"><path d="M24 8c-5.7-4-14-.4-14 7.6 0 8.4 4 24.4 8.9 24.4 3.1 0 2.8-10.1 5.1-10.1S26 40 29.1 40C34 40 38 24 38 15.6 38 7.6 29.7 4 24 8Z" stroke="currentColor" stroke-width="2.3"/><path d="M18 20h12M24 14v12" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
-              </div>
-              <h3 data-en="Dental care" data-hi="डेंटल देखभाल">Dental care</h3>
-              <p data-en="Personal attention for your everyday dental health and wellbeing." data-hi="आपके रोज़मर्रा के दाँतों के स्वास्थ्य और देखभाल के लिए व्यक्तिगत ध्यान।">Personal attention for your everyday dental health and wellbeing.</p>
-              <a href="tel:+919993350183" class="card-link"><span data-en="Talk to us" data-hi="हमसे बात करें">Talk to us</span><span aria-hidden="true">↗</span></a>
-            </article>
-            <article class="care-card care-card-peach">
-              <span class="card-number">02</span>
-              <div class="service-icon" aria-hidden="true">
-                <svg viewBox="0 0 48 48" fill="none"><path d="M9 29c4.5-2.6 9.5-3.9 15-3.9S34.5 26.4 39 29c-3.6 7.1-8.6 10.7-15 10.7S12.6 36.1 9 29Z" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M13 18c2.4-2.4 6.1-3.7 11-3.7S32.6 15.6 35 18M24 7v4m-12 .5 2.6 2.6m21.4-2.6-2.6 2.6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
-              </div>
-              <h3 data-en="Cosmetic dentistry" data-hi="कॉस्मेटिक डेंटिस्ट्री">Cosmetic dentistry</h3>
-              <p data-en="Explore cosmetic dental care and options for a smile that feels like you." data-hi="अपनी मुस्कान को निखारने के लिए कॉस्मेटिक डेंटल विकल्पों पर सलाह लें।">Explore cosmetic dental care and options for a smile that feels like you.</p>
-              <a href="tel:+919993350183" class="card-link"><span data-en="Talk to us" data-hi="हमसे बात करें">Talk to us</span><span aria-hidden="true">↗</span></a>
-            </article>
-            <article class="care-card care-card-sand">
-              <span class="card-number">03</span>
-              <div class="service-icon" aria-hidden="true">
-                <svg viewBox="0 0 48 48" fill="none"><path d="M10 24c4.2-5.8 8.8-8.7 14-8.7s9.8 2.9 14 8.7c-4.2 5.8-8.8 8.7-14 8.7S14.2 29.8 10 24Z" stroke="currentColor" stroke-width="2.3"/><circle cx="24" cy="24" r="4.3" stroke="currentColor" stroke-width="2.3"/><path d="m35 8 1.7 4.3L41 14l-4.3 1.7L35 20l-1.7-4.3L29 14l4.3-1.7L35 8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-              </div>
-              <h3 data-en="Smile consultation" data-hi="मुस्कान परामर्श">Smile consultation</h3>
-              <p data-en="Share what you have in mind and talk through what may suit you." data-hi="आप क्या चाहते हैं, साझा करें और आपके लिए सही विकल्पों पर बात करें।">Share what you have in mind and talk through what may suit you.</p>
-              <a href="tel:+919993350183" class="card-link"><span data-en="Talk to us" data-hi="हमसे बात करें">Talk to us</span><span aria-hidden="true">↗</span></a>
-            </article>
-          </div>
+          <div class="care-cards treatment-cards" id="treatments-grid"></div>
           <p class="care-note" data-en="Have a question? Give us a call and we’ll be happy to help." data-hi="कोई सवाल है? हमें कॉल करें, हम आपकी मदद करके खुश होंगे।">Have a question? Give us a call and we’ll be happy to help.</p>
         </div>
       </section>
@@ -163,29 +170,48 @@
             <p data-en="Share your contact details and preferred appointment time. The clinic will contact you to confirm your request." data-hi="अपनी संपर्क जानकारी और पसंदीदा समय दें। आपका अनुरोध पक्का करने के लिए क्लिनिक आपसे संपर्क करेगा।">Share your contact details and preferred appointment time. The clinic will contact you to confirm your request.</p>
             <p class="booking-callout" id="booking-privacy" data-en="Your details are shared privately with the clinic for this request only. Submitting a request does not confirm an appointment." data-hi="आपकी जानकारी केवल इस अनुरोध के लिए क्लिनिक के साथ साझा की जाएगी। अनुरोध भेजने से अपॉइंटमेंट पक्का नहीं होता।">Your details are shared privately with the clinic for this request only. Submitting a request does not confirm an appointment.</p>
           </div>
-          <form class="booking-form" id="booking-form" aria-describedby="booking-privacy">
+          <form class="booking-form" id="booking-form" aria-describedby="booking-privacy" novalidate>
             <div class="booking-fields">
               <label class="booking-field" for="booking-name">
                 <span data-en="Your name" data-hi="आपका नाम">Your name</span>
-                <input id="booking-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required />
+                <input id="booking-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required aria-describedby="booking-name-error" />
+                <span class="field-error" id="booking-name-error" aria-live="polite"></span>
               </label>
               <label class="booking-field" for="booking-email">
                 <span data-en="Email address" data-hi="ईमेल पता">Email address</span>
-                <input id="booking-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+                <input id="booking-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="booking-email-error" />
+                <span class="field-error" id="booking-email-error" aria-live="polite"></span>
               </label>
               <label class="booking-field" for="booking-phone">
                 <span data-en="Mobile number" data-hi="मोबाइल नंबर">Mobile number</span>
-                <input id="booking-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" minlength="8" maxlength="20" placeholder="+91 99933 50183" required />
+                <input id="booking-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" minlength="10" maxlength="16" placeholder="+91 99933 50183" required aria-describedby="booking-phone-error" />
+                <span class="field-error" id="booking-phone-error" aria-live="polite"></span>
+              </label>
+              <label class="booking-field" for="booking-reason">
+                <span data-en="Reason for visit" data-hi="मुलाक़ात का कारण">Reason for visit</span>
+                <select id="booking-reason" name="reason" required aria-describedby="booking-reason-error">
+                  <option value="" data-en="Choose a treatment" data-hi="उपचार चुनें">Choose a treatment</option>
+                </select>
+                <span class="field-error" id="booking-reason-error" aria-live="polite"></span>
               </label>
               <label class="booking-field" for="booking-time">
-                <span data-en="Preferred appointment time" data-hi="पसंदीदा अपॉइंटमेंट समय">Preferred appointment time</span>
-                <input id="booking-time" name="appointmentAt" type="datetime-local" required />
+                <span data-en="Preferred date and time" data-hi="पसंदीदा तारीख और समय">Preferred date and time</span>
+                <input id="booking-time" name="appointmentAt" type="datetime-local" required aria-describedby="booking-time-error" />
+                <span class="field-error" id="booking-time-error" aria-live="polite"></span>
               </label>
+            </div>
+            <label class="booking-field booking-message-field" for="booking-message">
+              <span data-en="Optional message" data-hi="वैकल्पिक संदेश">Optional message</span>
+              <textarea id="booking-message" name="message" rows="3" maxlength="1000"></textarea>
+            </label>
+            <div class="honeypot-field" aria-hidden="true">
+              <label for="booking-website">Leave this field empty<input id="booking-website" name="website" tabindex="-1" autocomplete="off" /></label>
             </div>
             <label class="booking-consent" for="booking-consent">
               <input id="booking-consent" name="consent" type="checkbox" required />
-              <span data-en="I agree that the clinic may use my contact details to respond to this appointment request." data-hi="मैं सहमत हूँ कि क्लिनिक इस अपॉइंटमेंट अनुरोध के लिए मेरी संपर्क जानकारी का उपयोग कर सकता है।">I agree that the clinic may use my contact details to respond to this appointment request.</span>
+              <span data-en="I agree that the clinic may use my contact details to respond to this appointment request. See the <a href='privacy.html'>Privacy Policy</a>." data-hi="मैं सहमत हूँ कि क्लिनिक इस अपॉइंटमेंट अनुरोध के लिए मेरी संपर्क जानकारी का उपयोग कर सकता है। <a href='privacy.html'>गोपनीयता नीति</a> देखें।">I agree that the clinic may use my contact details to respond to this appointment request. See the <a href="privacy.html">Privacy Policy</a>.</span>
             </label>
+            <p class="field-error consent-error" id="booking-consent-error" aria-live="polite"></p>
             <p class="booking-status" id="booking-status" role="status" aria-live="polite"></p>
             <button class="button booking-submit" id="booking-submit" type="submit" data-en="Request appointment" data-hi="अपॉइंटमेंट का अनुरोध करें">Request appointment</button>
           </form>
@@ -218,20 +244,82 @@
         </div>
       </section>
 
+      <section class="doctor-section section-pad" id="doctor">
+        <div class="container doctor-grid">
+          <div class="doctor-photo" id="doctor-photo" role="img" aria-label="Doctor photo placeholder">
+            <span data-en="Doctor photo placeholder" data-hi="डॉक्टर की फ़ोटो का स्थान">Doctor photo placeholder</span>
+          </div>
+          <div class="doctor-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="MEET YOUR DENTIST" data-hi="अपनी डेंटिस्ट से मिलें">MEET YOUR DENTIST</span></p>
+            <h2 data-en="Care led by <em>Dr. Sapna Patidar.</em>" data-hi="<em>डॉ. सपना पाटीदार</em> के मार्गदर्शन में देखभाल।">Care led by <em>Dr. Sapna Patidar.</em></h2>
+            <p data-en="Professional details are being confirmed with the clinic. Please contact the clinic for verified information." data-hi="पेशेवर विवरण क्लिनिक से सत्यापित किए जा रहे हैं। सत्यापित जानकारी के लिए क्लिनिक से संपर्क करें।">Professional details are being confirmed with the clinic. Please contact the clinic for verified information.</p>
+            <dl class="doctor-details">
+              <div><dt data-en="Qualifications" data-hi="योग्यताएँ">Qualifications</dt><dd id="doctor-qualifications">[Add verified qualifications]</dd></div>
+              <div><dt data-en="Experience" data-hi="अनुभव">Experience</dt><dd id="doctor-experience">[Add verified years of experience]</dd></div>
+              <div><dt data-en="Registration" data-hi="पंजीकरण">Registration</dt><dd id="doctor-registration">[Add verified registration number]</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="gallery-section section-pad" id="gallery">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="A LOOK AROUND" data-hi="क्लिनिक की झलक">A LOOK AROUND</span></p>
+              <h2 data-en="Clinic gallery &amp; <em>smile stories.</em>" data-hi="क्लिनिक गैलरी और <em>मुस्कान की कहानियाँ।</em>">Clinic gallery &amp; <em>smile stories.</em></h2>
+            </div>
+            <p class="section-intro" data-en="Photos will be added after the clinic supplies approved images." data-hi="क्लिनिक की स्वीकृत तस्वीरें मिलने के बाद यहाँ जोड़ी जाएँगी।">Photos will be added after the clinic supplies approved images.</p>
+          </div>
+          <div class="gallery-grid" id="gallery-grid"></div>
+          <p class="care-note" data-en="Before-and-after images require documented patient consent. No patient images are published here yet." data-hi="पहले और बाद की तस्वीरों के लिए मरीज़ की लिखित सहमति आवश्यक है। अभी यहाँ किसी मरीज़ की तस्वीर प्रकाशित नहीं है।">Before-and-after images require documented patient consent. No patient images are published here yet.</p>
+        </div>
+      </section>
+
       <section class="review-section">
         <div class="container review-inner">
           <span class="review-mark" aria-hidden="true">“</span>
           <div class="review-copy">
             <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="KIND WORDS, GREAT CARE" data-hi="अच्छी देखभाल की सराहना">KIND WORDS, GREAT CARE</span></p>
-            <h2 data-en="A 5-star smile starts <em>here.</em>" data-hi="5-स्टार मुस्कान की शुरुआत <em>यहाँ</em> से।">A 5-star smile starts <em>here.</em></h2>
-            <p data-en="Rated 5.0 by patients on Google." data-hi="Google पर मरीज़ों द्वारा 5.0 रेटिंग।">Rated 5.0 by patients on Google.</p>
+            <h2 data-en="Patient words, <em>shared with permission.</em>" data-hi="मरीज़ों के शब्द, <em>अनुमति से साझा किए गए।</em>">Patient words, <em>shared with permission.</em></h2>
+            <p data-en="Only verified, clinic-approved review quotes will appear here." data-hi="यहाँ केवल सत्यापित और क्लिनिक द्वारा स्वीकृत समीक्षा उद्धरण दिखेंगे।">Only verified, clinic-approved review quotes will appear here.</p>
           </div>
-          <a class="review-rating" href="https://www.google.com/maps/search/?api=1&amp;query=Patidar%20Multi-speciality%20Cosmetic%20and%20Dental%20Clinic%20Indore" target="_blank" rel="noreferrer" aria-label="View clinic on Google Maps">
+          <a class="review-rating" id="rating-link" href="https://www.google.com/maps/search/?api=1&amp;query=Patidar%20Multi-speciality%20Cosmetic%20and%20Dental%20Clinic%20Indore" target="_blank" rel="noreferrer">
             <span class="rating-stars">★★★★★</span>
             <strong>5.0</strong>
             <small data-en="217 Google reviews" data-hi="217 Google समीक्षाएँ">217 Google reviews</small>
             <span class="rating-arrow" aria-hidden="true">↗</span>
           </a>
+        </div>
+        <div class="container reviews-list" id="reviews-list"></div>
+      </section>
+
+      <section class="hours-section section-pad" id="hours">
+        <div class="container hours-grid">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="PLAN YOUR VISIT" data-hi="अपनी मुलाक़ात की योजना बनाएँ">PLAN YOUR VISIT</span></p>
+            <h2 data-en="Opening <em>hours.</em>" data-hi="खुलने का <em>समय।</em>">Opening <em>hours.</em></h2>
+            <p class="hours-status" id="open-status" role="status" aria-live="polite"></p>
+            <p class="section-intro" data-en="Weekly hours have not been confirmed. Please call before visiting." data-hi="साप्ताहिक समय की पुष्टि नहीं हुई है। आने से पहले कृपया कॉल करें।">Weekly hours have not been confirmed. Please call before visiting.</p>
+          </div>
+          <div class="hours-table-wrap">
+            <table class="hours-table">
+              <caption class="sr-only" data-en="Weekly clinic opening hours" data-hi="क्लिनिक के साप्ताहिक खुलने का समय">Weekly clinic opening hours</caption>
+              <tbody id="hours-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="faq-section section-pad" id="faqs">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="GOOD TO KNOW" data-hi="जानना उपयोगी है">GOOD TO KNOW</span></p>
+              <h2 data-en="Common questions, <em>answered.</em>" data-hi="आम सवालों के <em>जवाब।</em>">Common questions, <em>answered.</em></h2>
+            </div>
+          </div>
+          <div class="faq-list" id="faq-items"></div>
         </div>
       </section>
 
@@ -240,42 +328,42 @@
           <div class="visit-copy">
             <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="COME SAY HELLO" data-hi="मिलने आइए">COME SAY HELLO</span></p>
             <h2 data-en="We’re just around<br />the <em>corner.</em>" data-hi="हम आपके<br /><em>पास ही</em> हैं।">We’re just around<br />the <em>corner.</em></h2>
-            <p data-en="Find us in Silicon City, inside Apna Sweets. Call ahead if you’d like to speak with us before visiting." data-hi="सिलिकॉन सिटी में, अपना स्वीट्स के अंदर। आने से पहले बात करना चाहें, तो हमें कॉल करें।">Find us in Silicon City, inside Apna Sweets. Call ahead if you’d like to speak with us before visiting.</p>
+            <p id="clinic-location-hint" data-en="Located in Apna Sweets. Call ahead if you’d like to speak with us before visiting." data-hi="अपना स्वीट्स में स्थित। आने से पहले बात करना चाहें, तो हमें कॉल करें।">Located in Apna Sweets. Call ahead if you’d like to speak with us before visiting.</p>
             <div class="visit-details">
               <div class="detail-row">
                 <span class="detail-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.7"/></svg>
                 </span>
-                <span><strong data-en="Find the clinic" data-hi="क्लिनिक का पता">Find the clinic</strong><small>A -17, Silicon City, Indore,<br />Madhya Pradesh 452012</small></span>
+                <span><strong data-en="Find the clinic" data-hi="क्लिनिक का पता">Find the clinic</strong><small id="clinic-address">A -17, Silicon City, Indore, Madhya Pradesh 452012</small></span>
               </div>
               <div class="detail-row">
                 <span class="detail-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
-                <span><strong data-en="Clinic hours" data-hi="क्लिनिक का समय">Clinic hours</strong><small data-en="Open · Closes at 9:30 PM" data-hi="खुला है · रात 9:30 बजे बंद होगा">Open · Closes at 9:30 PM</small></span>
+                <span><strong data-en="Clinic hours" data-hi="क्लिनिक का समय">Clinic hours</strong><small id="visit-hours" data-en="Please call to confirm" data-hi="पुष्टि के लिए कॉल करें">Please call to confirm</small></span>
               </div>
               <div class="detail-row">
                 <span class="detail-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none"><path d="M7 3.5 10 3l2 5-2.4 1.8a15 15 0 0 0 5.6 5.6L17 13l5 2-.5 3a2.5 2.5 0 0 1-2.8 2A17 17 0 0 1 5 6.3a2.5 2.5 0 0 1 2-2.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
                 </span>
-                <span><strong data-en="Call us" data-hi="हमें कॉल करें">Call us</strong><a href="tel:+919993350183">099933 50183</a></span>
+                <span><strong data-en="Call us" data-hi="हमें कॉल करें">Call us</strong><a href="tel:+919993350183"><span data-phone-display>099933 50183</span></a></span>
               </div>
             </div>
             <div class="visit-actions">
               <a class="button" href="https://www.google.com/maps/search/?api=1&amp;query=A-17%2C%20Silicon%20City%2C%20Indore%2C%20Madhya%20Pradesh%20452012" target="_blank" rel="noreferrer">
                 <span data-en="Get directions" data-hi="रास्ता देखें">Get directions</span><span aria-hidden="true">↗</span>
               </a>
-              <a class="profile-link" href="https://drsapnapatidar08.github.io/MyProfile/" target="_blank" rel="noreferrer" data-en="Visit our website ↗" data-hi="हमारी वेबसाइट देखें ↗">Visit our website ↗</a>
+              <a class="profile-link" id="doctor-profile-link" href="https://drsapnapatidar08.github.io/MyProfile/" target="_blank" rel="noreferrer" data-en="Visit our website ↗" data-hi="हमारी वेबसाइट देखें ↗">Visit our website ↗</a>
             </div>
           </div>
-          <a class="map-card" href="https://www.google.com/maps/search/?api=1&amp;query=A-17%2C%20Silicon%20City%2C%20Indore%2C%20Madhya%20Pradesh%20452012" target="_blank" rel="noreferrer" aria-label="Open directions to Patidar Dental Clinic in Google Maps">
-            <div class="map-grid" aria-hidden="true">
+          <a class="map-card" href="https://www.google.com/maps/search/?api=1&amp;query=A-17%2C%20Silicon%20City%2C%20Indore%2C%20Madhya%20Pradesh%20452012" target="_blank" rel="noreferrer">
+            <div class="map-grid">
               <span class="map-road road-one"></span><span class="map-road road-two"></span><span class="map-road road-three"></span>
               <span class="map-park"></span><span class="map-water"></span>
               <span class="map-label label-one">SILICON CITY</span>
               <span class="map-label label-two">APNA SWEETS</span>
               <span class="map-pin"><span>✦</span></span>
-              <span class="map-caption"><strong>Patidar Dental Clinic</strong><small>A -17, Silicon City, Indore</small><span data-en="Open in Google Maps ↗" data-hi="Google Maps में खोलें ↗">Open in Google Maps ↗</span></span>
+              <span class="map-caption"><strong>Patidar Dental Clinic</strong>              <small id="map-address">A -17, Silicon City, Indore</small><span data-en="Open in Google Maps ↗" data-hi="Google Maps में खोलें ↗">Open in Google Maps ↗</span></span>
             </div>
           </a>
         </div>
@@ -288,15 +376,26 @@
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 48 48" fill="none"><path d="M24 7c-5.8-4.1-14.2-.5-14.2 7.8 0 8.5 4.1 24.7 9 24.7 3.2 0 2.8-10.2 5.2-10.2s2 10.2 5.2 10.2c4.9 0 9-16.2 9-24.7C38.2 6.5 29.8 2.9 24 7Z" fill="currentColor"/><path d="M24 12v12m-6-6h12" stroke="#F8F7F2" stroke-width="2.4" stroke-linecap="round"/></svg>
           </span>
-          <span class="brand-copy"><strong>Patidar</strong><span>DENTAL &amp; COSMETIC CLINIC</span></span>
+          <span class="brand-copy"><strong class="brand-clinic-name">Patidar</strong><span class="brand-clinic-tagline" data-en="DENTAL &amp; COSMETIC CLINIC" data-hi="डेंटल &amp; कॉस्मेटिक क्लिनिक">DENTAL &amp; COSMETIC CLINIC</span></span>
         </a>
         <p data-en="A little more care for your smile." data-hi="आपकी मुस्कान के लिए थोड़ी और देखभाल।">A little more care for your smile.</p>
-        <span class="footer-copy">© <span id="current-year">2026</span> Patidar Dental Clinic · Indore</span>
-        <a class="staff-link" href="staff.html">Staff</a>
-        <a class="admin-link" href="admin.html">Admin</a>
+        <span class="footer-copy" id="footer-copy">© <span id="current-year">2026</span> Patidar Dental Clinic · Indore</span>
+        <nav class="legal-links" aria-label="Legal">
+          <a href="privacy.html" data-en="Privacy" data-hi="गोपनीयता">Privacy</a>
+          <a href="terms.html" data-en="Terms" data-hi="नियम">Terms</a>
+        </nav>
       </div>
     </footer>
-    <a class="mobile-call" href="tel:+919993350183" aria-label="Call Patidar Dental Clinic">☎ <span data-en="Call the clinic" data-hi="क्लिनिक को कॉल करें">Call the clinic</span></a>
+    <nav class="mobile-contact-bar" aria-label="Quick contact">
+      <a href="tel:+919993350183" aria-label="Call Patidar Dental Clinic">☎ <span data-en="Call" data-hi="कॉल">Call</span></a>
+      <a class="mobile-whatsapp-link" href="https://wa.me/919993350183" target="_blank" rel="noreferrer" aria-label="Message Patidar Dental Clinic on WhatsApp">◉ <span data-en="WhatsApp" data-hi="व्हाट्सऐप">WhatsApp</span></a>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=A-17%2C%20Silicon%20City%2C%20Indore%2C%20Madhya%20Pradesh%20452012" target="_blank" rel="noreferrer" aria-label="Get directions to Patidar Dental Clinic">⌖ <span data-en="Directions" data-hi="रास्ता">Directions</span></a>
+    </nav>
+    <div class="whatsapp-float-region" role="region" aria-label="WhatsApp contact">
+      <a class="whatsapp-float" href="https://wa.me/919993350183?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20an%20appointment%20at%20Patidar%20Dental%20%26%20Cosmetic%20Clinic." target="_blank" rel="noreferrer" aria-label="WhatsApp — Chat with Patidar Dental Clinic">
+        <span aria-hidden="true">◉</span><span data-en="WhatsApp" data-hi="व्हाट्सऐप">WhatsApp</span>
+      </a>
+    </div>
     <button class="chat-toggle" type="button" aria-expanded="false" aria-controls="clinic-chat" aria-label="Open clinic FAQ chat">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3.1-.6L4 20l1.6-4.1A7.5 7.5 0 1 1 20 11.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 11.5h.01m3.49 0h.01m3.49 0h.01" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
       <span data-en="Chat with us" data-hi="हमसे चैट करें">Chat with us</span>

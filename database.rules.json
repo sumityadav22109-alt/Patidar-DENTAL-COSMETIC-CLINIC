@@ -1,61 +1,6 @@
 {
   "rules": {
     ".read": false,
-    ".write": false,
-    "clinicFaqEvents": {
-      ".read": "auth != null && auth.token.email == 'sumityadav22109@gmail.com' && auth.token.email_verified == true",
-      ".indexOn": ["createdAt"],
-      "$eventId": {
-        ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email == 'sumityadav22109@gmail.com' && auth.token.email_verified == true && data.exists() && !newData.exists())",
-        ".validate": "newData.hasChildren(['faq', 'language', 'createdAt'])",
-        "faq": {
-          ".validate": "newData.isString() && (newData.val() == 'location' || newData.val() == 'hours' || newData.val() == 'appointment' || newData.val() == 'services')"
-        },
-        "language": {
-          ".validate": "newData.isString() && (newData.val() == 'en' || newData.val() == 'hi')"
-        },
-        "createdAt": {
-          ".validate": "newData.isNumber() && newData.val() > now - 60000 && newData.val() < now + 60000"
-        },
-        "$other": {
-          ".validate": false
-        }
-      }
-    },
-    "clinicBookings": {
-      ".read": "auth != null && auth.token.email == 'sumityadav22109@gmail.com' && auth.token.email_verified == true",
-      ".indexOn": ["appointmentAt", "createdAt"],
-      "$bookingId": {
-        ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email == 'sumityadav22109@gmail.com' && auth.token.email_verified == true && data.exists() && !newData.exists())",
-        ".validate": "newData.hasChildren(['appointmentNumber', 'name', 'email', 'phone', 'appointmentAt', 'createdAt', 'status', 'consent'])",
-        "appointmentNumber": {
-          ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length <= 32"
-        },
-        "name": {
-          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
-        },
-        "email": {
-          ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 254"
-        },
-        "phone": {
-          ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 20"
-        },
-        "appointmentAt": {
-          ".validate": "newData.isNumber() && newData.val() > now"
-        },
-        "createdAt": {
-          ".validate": "newData.isNumber() && newData.val() > now - 60000 && newData.val() < now + 60000"
-        },
-        "status": {
-          ".validate": "newData.isString() && newData.val() == 'requested'"
-        },
-        "consent": {
-          ".validate": "newData.isBoolean() && newData.val() == true"
-        },
-        "$other": {
-          ".validate": false
-        }
-      }
-    }
+    ".write": false
   }
 }
