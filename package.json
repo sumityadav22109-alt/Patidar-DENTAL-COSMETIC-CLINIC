@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "20.x"
+  },
   "scripts": {
     "build": "node scripts/validate.js",
     "lint": "eslint . --max-warnings=0",
@@ -10,7 +13,7 @@
     "test:lighthouse": "node scripts/lighthouse.js"
   },
   "dependencies": {
-    "firebase-admin": "^14.5.1"
+    "firebase-admin": "13.6.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
