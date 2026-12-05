@@ -6,6 +6,11 @@ const chatPanel = document.querySelector("#clinic-chat");
 const chatClose = document.querySelector(".chat-close");
 const chatMessages = document.querySelector(".chat-messages");
 const chatStatus = document.querySelector(".chat-status");
+const bookingForm = document.querySelector("#booking-form");
+const bookingStatus = document.querySelector("#booking-status");
+const bookingSubmit = document.querySelector("#booking-submit");
+const appointmentTimeInput = document.querySelector("#booking-time");
+const phoneInput = document.querySelector("#booking-phone");
 const firebaseDatabaseUrl =
   "https://dential-website-default-rtdb.asia-southeast1.firebasedatabase.app";
 const maxChatMessages = 41;
@@ -24,8 +29,8 @@ const faqAnswers = {
     hi: "क्लिनिक की लिस्टिंग के अनुसार यह खुला है और रात 9:30 बजे बंद होता है। आज का समय पक्का करने के लिए कृपया कॉल करें।",
   },
   appointment: {
-    en: "For appointment details, please call the clinic at 099933 50183.",
-    hi: "अपॉइंटमेंट की जानकारी के लिए क्लिनिक को 099933 50183 पर कॉल करें।",
+    en: "Use the booking form on this page to request a time. The clinic will contact you to confirm. You can also call 099933 50183.",
+    hi: "समय का अनुरोध करने के लिए इस पृष्ठ पर बुकिंग फ़ॉर्म भरें। क्लिनिक पुष्टि के लिए आपसे संपर्क करेगा। आप 099933 50183 पर कॉल भी कर सकते हैं।",
   },
   services: {
     en: "The clinic is listed as a multi-speciality dental clinic and cosmetic dentist. Please call to ask about a specific service.",
@@ -68,6 +73,44 @@ function updateChatStatus(state, text) {
   chatStatus.textContent = text[currentLanguage];
 }
 
+function updateBookingStatus(state, text) {
+  bookingStatus.dataset.state = state;
+  bookingStatus.dataset.en = text.en;
+  bookingStatus.dataset.hi = text.hi;
+  bookingStatus.textContent = text[currentLanguage];
+}
+
+function localDateTimeValue(date) {
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return localDate.toISOString().slice(0, 16);
+}
+
+function setAppointmentTimeMinimum() {
+  const nextMinute = new Date(Math.ceil(Date.now() / 60000) * 60000 + 60000);
+  appointmentTimeInput.min = localDateTimeValue(nextMinute);
+}
+
+function validateBookingPhone() {
+  const phone = phoneInput.value.trim();
+  const digits = phone.replace(/\D/g, "");
+  const validCharacters = /^[0-9+() -]+$/.test(phone);
+  phoneInput.setCustomValidity(
+    phone && (!validCharacters || digits.length < 8 || digits.length > 15)
+      ? "Enter a valid mobile number with 8 to 15 digits."
+      : "",
+  );
+}
+
+function createAppointmentNumber(date) {
+  const dateCode = [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("");
+  const randomCode = crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase();
+  return `PTD-${dateCode}-${randomCode}`;
+}
+
 async function saveFaqSelection(faq) {
   const eventId = crypto.randomUUID();
   const controller = new AbortController();
@@ -92,6 +135,76 @@ async function saveFaqSelection(faq) {
     window.clearTimeout(timeoutId);
   }
 }
+
+setAppointmentTimeMinimum();
+phoneInput.addEventListener("input", validateBookingPhone);
+appointmentTimeInput.addEventListener("focus", setAppointmentTimeMinimum);
+bookingForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (bookingSubmit.disabled) return;
+  validateBookingPhone();
+  if (!bookingForm.reportValidity()) return;
+  setAppointmentTimeMinimum();
+
+  const formData = new FormData(bookingForm);
+  const appointmentAt = new Date(String(formData.get("appointmentAt"))).getTime();
+  if (!Number.isFinite(appointmentAt) || appointmentAt <= Date.now()) {
+    updateBookingStatus("error", {
+      en: "Choose a future appointment time.",
+      hi: "कृपया भविष्य का अपॉइंटमेंट समय चुनें।",
+    });
+    appointmentTimeInput.focus();
+    return;
+  }
+
+  const bookingId = crypto.randomUUID();
+  const appointmentNumber = createAppointmentNumber(new Date());
+  const booking = {
+    appointmentNumber,
+    name: String(formData.get("name")).trim(),
+    email: String(formData.get("email")).trim(),
+    phone: String(formData.get("phone")).trim(),
+    appointmentAt,
+    createdAt: { ".sv": "timestamp" },
+    status: "requested",
+    consent: true,
+  };
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+  bookingSubmit.disabled = true;
+  updateBookingStatus("saving", {
+    en: "Sending your appointment request…",
+    hi: "आपका अपॉइंटमेंट अनुरोध भेजा जा रहा है…",
+  });
+
+  try {
+    const response = await fetch(`${firebaseDatabaseUrl}/clinicBookings/${bookingId}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(booking),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      throw new Error(`Firebase rejected the booking request (${response.status}).`);
+    }
+
+    bookingForm.reset();
+    setAppointmentTimeMinimum();
+    updateBookingStatus("success", {
+      en: `Request received. Your appointment number is ${appointmentNumber}. The clinic will contact you to confirm the time.`,
+      hi: `अनुरोध मिल गया। आपका अपॉइंटमेंट नंबर ${appointmentNumber} है। समय पक्का करने के लिए क्लिनिक आपसे संपर्क करेगा।`,
+    });
+  } catch (error) {
+    console.error("Could not save the appointment request to Firebase.", error);
+    updateBookingStatus("error", {
+      en: "We couldn’t confirm that your request was saved. Please call 099933 50183 before submitting again.",
+      hi: "आपका अनुरोध सहेजा गया या नहीं, इसकी पुष्टि नहीं हो सकी। दोबारा भेजने से पहले 099933 50183 पर कॉल करें।",
+    });
+  } finally {
+    window.clearTimeout(timeoutId);
+    bookingSubmit.disabled = false;
+  }
+});
 
 languageButton.addEventListener("click", () => {
   currentLanguage = currentLanguage === "en" ? "hi" : "en";

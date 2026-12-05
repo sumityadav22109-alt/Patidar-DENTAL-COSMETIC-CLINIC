@@ -143,6 +143,27 @@ h2 { margin-bottom: 0; font-size: clamp(38px, 4vw, 50px); line-height: 1.12; }
 .card-link:hover span:last-child { transform: translate(2px, -2px); }
 .care-note { margin: 19px 0 0; color: #75837b; font-size: 10px; text-align: center; }
 
+.booking-section { background: #e9f0e8; }
+.booking-grid { display: grid; grid-template-columns: .8fr 1.2fr; align-items: start; gap: 70px; }
+.booking-copy { max-width: 420px; }
+.booking-copy .eyebrow { margin-bottom: 16px; }
+.booking-copy h2 { margin-bottom: 16px; }
+.booking-copy > p:not(.eyebrow) { color: var(--muted); font-size: 12px; line-height: 1.8; }
+.booking-copy .booking-callout { margin-top: 24px; padding: 14px 16px; border-left: 2px solid #c99e5d; color: #52635c; background: #fffdf8a6; font-size: 10px; }
+.booking-form { padding: 25px; border: 1px solid #dce4da; border-radius: 4px; background: var(--white); box-shadow: 0 14px 40px #193f3709; }
+.booking-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+.booking-field { display: grid; gap: 7px; color: #52635c; font-size: 10px; font-weight: 700; }
+.booking-field input { width: 100%; min-height: 43px; border: 1px solid #dce1d8; border-radius: 3px; padding: 0 11px; color: var(--ink); background: #fff; font: 400 12px var(--sans); }
+.booking-field input:focus-visible { outline: 2px solid #7d9d8d; outline-offset: 2px; }
+.booking-field input::placeholder { color: #9aa49d; }
+.booking-consent { display: flex; align-items: flex-start; gap: 9px; margin-top: 18px; color: #64736d; font-size: 10px; line-height: 1.6; }
+.booking-consent input { flex: 0 0 auto; margin: 2px 0 0; accent-color: var(--ink); }
+.booking-status { min-height: 0; margin: 0; color: #34704d; font-size: 10px; line-height: 1.6; }
+.booking-status:not(:empty) { margin-top: 13px; }
+.booking-status[data-state="error"] { color: #a44135; }
+.booking-submit { margin-top: 14px; cursor: pointer; }
+.booking-submit:disabled { cursor: wait; opacity: .65; }
+
 .about-section { overflow: hidden; }
 .about-grid { display: grid; grid-template-columns: .92fr 1.08fr; align-items: center; gap: 110px; }
 .about-art { position: relative; display: grid; min-height: 395px; place-items: center; }
@@ -354,6 +375,12 @@ h2 { margin-bottom: 0; font-size: clamp(38px, 4vw, 50px); line-height: 1.12; }
   .care-card h3 { font-size: 21px; }
   .care-card p { max-width: 320px; margin-bottom: 13px; font-size: 10px; }
   .care-note { font-size: 9px; }
+  .booking-grid { grid-template-columns: 1fr; gap: 20px; }
+  .booking-form { padding: 19px 16px; }
+  .booking-fields { grid-template-columns: 1fr; gap: 13px; }
+  .booking-copy h2 { font-size: 39px; }
+  .booking-copy > p:not(.eyebrow) { font-size: 11px; }
+  .booking-consent { font-size: 9px; }
   .about-grid { grid-template-columns: 1fr; gap: 30px; }
   .about-art { min-height: 285px; }
   .about-circle { width: 270px; height: 270px; }

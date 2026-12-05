@@ -27,6 +27,7 @@ const signOutButton = document.querySelector("#sign-out");
 const refreshButton = document.querySelector("#refresh-events");
 const exportButton = document.querySelector("#export-events");
 const tableBody = document.querySelector("#events-table");
+const bookingsTableBody = document.querySelector("#bookings-table");
 
 const faqLabels = {
   location: "Address & directions",
@@ -36,6 +37,7 @@ const faqLabels = {
 };
 
 let events = [];
+let bookings = [];
 
 function setStatus(element, message, state = "") {
   element.textContent = message;
@@ -80,7 +82,42 @@ function renderDashboard() {
   document.querySelector("#today-events").textContent = String(todayEvents);
   document.querySelector("#top-question").textContent =
     topQuestion ? faqLabels[topQuestion[0]] || "Other" : "—";
+  document.querySelector("#total-bookings").textContent = String(bookings.length);
   tableBody.replaceChildren();
+  bookingsTableBody.replaceChildren();
+
+  if (bookings.length === 0) {
+    const row = document.createElement("tr");
+    const cell = makeCell("No appointment requests have been received yet.", "empty-state");
+    cell.colSpan = 7;
+    row.append(cell);
+    bookingsTableBody.append(row);
+  } else {
+    bookings.forEach((booking) => {
+      const row = document.createElement("tr");
+      row.append(
+        makeCell(booking.appointmentNumber),
+        makeCell(booking.name),
+        makeCell(booking.email),
+        makeCell(booking.phone),
+        makeCell(formatTimestamp(booking.appointmentAt)),
+        makeCell("Awaiting confirmation"),
+      );
+
+      const actionCell = document.createElement("td");
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "delete-event";
+      deleteButton.type = "button";
+      deleteButton.textContent = "Delete";
+      deleteButton.setAttribute("aria-label", `Delete booking ${booking.appointmentNumber}`);
+      deleteButton.addEventListener("click", () => deleteBooking(booking.id, deleteButton));
+      actionCell.append(deleteButton);
+      row.append(actionCell);
+      bookingsTableBody.append(row);
+    });
+  }
+  document.querySelector("#bookings-count").textContent =
+    `${bookings.length} ${bookings.length === 1 ? "request" : "requests"} · Soonest requested time first`;
 
   if (totalEvents === 0) {
     const row = document.createElement("tr");
@@ -115,13 +152,17 @@ function renderDashboard() {
 }
 
 async function loadEvents() {
-  setStatus(dashboardStatus, "Loading activity…");
+  setStatus(dashboardStatus, "Loading clinic activity…");
   refreshButton.disabled = true;
 
   try {
-    const snapshot = await get(ref(database, "clinicFaqEvents"));
-    const data = snapshot.exists() ? snapshot.val() : {};
-    events = Object.entries(data)
+    const [faqSnapshot, bookingsSnapshot] = await Promise.all([
+      get(ref(database, "clinicFaqEvents")),
+      get(ref(database, "clinicBookings")),
+    ]);
+    const faqData = faqSnapshot.exists() ? faqSnapshot.val() : {};
+    const bookingData = bookingsSnapshot.exists() ? bookingsSnapshot.val() : {};
+    events = Object.entries(faqData)
       .map(([id, value]) => ({
         id,
         faq: value?.faq,
@@ -129,17 +170,47 @@ async function loadEvents() {
         createdAt: Number(value?.createdAt),
       }))
       .sort((a, b) => b.createdAt - a.createdAt);
+    bookings = Object.entries(bookingData)
+      .map(([id, value]) => ({
+        id,
+        appointmentNumber: String(value?.appointmentNumber || ""),
+        name: String(value?.name || ""),
+        email: String(value?.email || ""),
+        phone: String(value?.phone || ""),
+        appointmentAt: Number(value?.appointmentAt),
+      }))
+      .sort((a, b) => a.appointmentAt - b.appointmentAt);
     renderDashboard();
     setStatus(dashboardStatus, "");
   } catch (error) {
-    console.error("Could not load clinic FAQ events.", error);
+    console.error("Could not load clinic activity.", error);
     setStatus(
       dashboardStatus,
-      "Could not load activity. Check the Firebase Auth provider and database access rules.",
+      "Could not load clinic activity. Check the Firebase Auth provider and database access rules.",
       "error",
     );
   } finally {
     refreshButton.disabled = false;
+  }
+}
+
+async function deleteBooking(bookingId, button) {
+  const booking = bookings.find((entry) => entry.id === bookingId);
+  if (!booking || !window.confirm(`Delete appointment request ${booking.appointmentNumber}? This cannot be undone.`)) {
+    return;
+  }
+
+  button.disabled = true;
+  setStatus(dashboardStatus, "Deleting appointment request…");
+  try {
+    await remove(ref(database, `clinicBookings/${bookingId}`));
+    bookings = bookings.filter((entry) => entry.id !== bookingId);
+    renderDashboard();
+    setStatus(dashboardStatus, "Appointment request deleted.", "success");
+  } catch (error) {
+    console.error("Could not delete the appointment request.", error);
+    setStatus(dashboardStatus, "Could not delete this request. Check your admin access.", "error");
+    button.disabled = false;
   }
 }
 

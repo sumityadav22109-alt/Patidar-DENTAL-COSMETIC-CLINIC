@@ -32,13 +32,14 @@
 .sign-out-button:hover { color: #a44135; }
 .dashboard-status { min-height: 0; margin: 0 0 16px; }
 .dashboard-status:empty { display: none; }
-.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
 .stat-card { display: grid; min-height: 129px; align-content: center; gap: 6px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); }
 .stat-label { color: #849188; font-size: 8px; font-weight: 700; letter-spacing: .13em; }
 .stat-card strong { color: var(--ink); font-family: var(--serif); font-size: 32px; font-weight: 500; line-height: 1.1; }
 .stat-card .stat-topic { font-size: 21px; }
 .stat-caption { color: #86928a; font-size: 9px; }
 .activity-card { overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--white); }
+.appointment-card { margin-bottom: 22px; }
 .activity-header { display: flex; align-items: end; justify-content: space-between; gap: 20px; padding: 22px 22px 17px; }
 .activity-header .eyebrow { margin-bottom: 8px; font-size: 8px; }
 .activity-header h2 { font-size: 27px; }
@@ -70,6 +71,10 @@
   .activity-header { align-items: flex-start; flex-direction: column; gap: 10px; padding: 19px 16px 14px; }
   .activity-note { max-width: unset; text-align: left; }
   .activity-card th, .activity-card td { padding-inline: 12px; }
+}
+
+@media (min-width: 651px) and (max-width: 900px) {
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

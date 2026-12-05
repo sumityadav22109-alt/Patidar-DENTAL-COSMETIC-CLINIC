@@ -44,7 +44,7 @@
           <a href="#about" data-en="About" data-hi="हमारे बारे में">About</a>
           <a href="#visit" data-en="Visit us" data-hi="यहाँ आएँ">Visit us</a>
           <button class="language-toggle" type="button" aria-label="Switch language">हिंदी</button>
-          <a class="button button-small" href="tel:+919993350183" data-en="Call to book" data-hi="कॉल करके अपॉइंटमेंट लें">Call to book</a>
+          <a class="button button-small" href="#appointment" data-en="Book an appointment" data-hi="अपॉइंटमेंट बुक करें">Book an appointment</a>
         </nav>
       </div>
     </header>
@@ -152,6 +152,43 @@
             </article>
           </div>
           <p class="care-note" data-en="Have a question? Give us a call and we’ll be happy to help." data-hi="कोई सवाल है? हमें कॉल करें, हम आपकी मदद करके खुश होंगे।">Have a question? Give us a call and we’ll be happy to help.</p>
+        </div>
+      </section>
+
+      <section class="booking-section section-pad" id="appointment">
+        <div class="container booking-grid">
+          <div class="booking-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="REQUEST A VISIT" data-hi="अपॉइंटमेंट का अनुरोध करें">REQUEST A VISIT</span></p>
+            <h2 data-en="Let’s find a time for <em>you.</em>" data-hi="आपके लिए <em>सही समय</em> चुनें।">Let’s find a time for <em>you.</em></h2>
+            <p data-en="Share your contact details and preferred appointment time. The clinic will contact you to confirm your request." data-hi="अपनी संपर्क जानकारी और पसंदीदा समय दें। आपका अनुरोध पक्का करने के लिए क्लिनिक आपसे संपर्क करेगा।">Share your contact details and preferred appointment time. The clinic will contact you to confirm your request.</p>
+            <p class="booking-callout" id="booking-privacy" data-en="Your details are shared privately with the clinic for this request only. Submitting a request does not confirm an appointment." data-hi="आपकी जानकारी केवल इस अनुरोध के लिए क्लिनिक के साथ साझा की जाएगी। अनुरोध भेजने से अपॉइंटमेंट पक्का नहीं होता।">Your details are shared privately with the clinic for this request only. Submitting a request does not confirm an appointment.</p>
+          </div>
+          <form class="booking-form" id="booking-form" aria-describedby="booking-privacy">
+            <div class="booking-fields">
+              <label class="booking-field" for="booking-name">
+                <span data-en="Your name" data-hi="आपका नाम">Your name</span>
+                <input id="booking-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required />
+              </label>
+              <label class="booking-field" for="booking-email">
+                <span data-en="Email address" data-hi="ईमेल पता">Email address</span>
+                <input id="booking-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+              </label>
+              <label class="booking-field" for="booking-phone">
+                <span data-en="Mobile number" data-hi="मोबाइल नंबर">Mobile number</span>
+                <input id="booking-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" minlength="8" maxlength="20" placeholder="+91 99933 50183" required />
+              </label>
+              <label class="booking-field" for="booking-time">
+                <span data-en="Preferred appointment time" data-hi="पसंदीदा अपॉइंटमेंट समय">Preferred appointment time</span>
+                <input id="booking-time" name="appointmentAt" type="datetime-local" required />
+              </label>
+            </div>
+            <label class="booking-consent" for="booking-consent">
+              <input id="booking-consent" name="consent" type="checkbox" required />
+              <span data-en="I agree that the clinic may use my contact details to respond to this appointment request." data-hi="मैं सहमत हूँ कि क्लिनिक इस अपॉइंटमेंट अनुरोध के लिए मेरी संपर्क जानकारी का उपयोग कर सकता है।">I agree that the clinic may use my contact details to respond to this appointment request.</span>
+            </label>
+            <p class="booking-status" id="booking-status" role="status" aria-live="polite"></p>
+            <button class="button booking-submit" id="booking-submit" type="submit" data-en="Request appointment" data-hi="अपॉइंटमेंट का अनुरोध करें">Request appointment</button>
+          </form>
         </div>
       </section>
 
