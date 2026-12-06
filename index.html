@@ -269,7 +269,7 @@
               <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="A LOOK AROUND" data-hi="क्लिनिक की झलक">A LOOK AROUND</span></p>
               <h2 data-en="Clinic gallery &amp; <em>smile stories.</em>" data-hi="क्लिनिक गैलरी और <em>मुस्कान की कहानियाँ।</em>">Clinic gallery &amp; <em>smile stories.</em></h2>
             </div>
-            <p class="section-intro" data-en="Photos will be added after the clinic supplies approved images." data-hi="क्लिनिक की स्वीकृत तस्वीरें मिलने के बाद यहाँ जोड़ी जाएँगी।">Photos will be added after the clinic supplies approved images.</p>
+            <p class="section-intro" data-en="Stock photos are illustrative and do not show clinic patients." data-hi="स्टॉक फ़ोटो केवल उदाहरण के लिए हैं और इनमें क्लिनिक के मरीज़ नहीं हैं।">Stock photos are illustrative and do not show clinic patients.</p>
           </div>
           <div class="gallery-grid" id="gallery-grid"></div>
           <p class="care-note" data-en="Before-and-after images require documented patient consent. No patient images are published here yet." data-hi="पहले और बाद की तस्वीरों के लिए मरीज़ की लिखित सहमति आवश्यक है। अभी यहाँ किसी मरीज़ की तस्वीर प्रकाशित नहीं है।">Before-and-after images require documented patient consent. No patient images are published here yet.</p>
@@ -292,6 +292,27 @@
           </a>
         </div>
         <div class="container reviews-list" id="reviews-list"></div>
+        <div class="container review-form-wrap">
+          <form class="review-form" id="review-form" novalidate>
+            <h3 data-en="Share your experience" data-hi="अपना अनुभव साझा करें">Share your experience</h3>
+            <fieldset class="review-stars-field">
+              <legend data-en="Rating" data-hi="रेटिंग">Rating</legend>
+              <div class="review-stars" id="review-stars" aria-label="Choose a rating">
+                <input id="review-star-5" name="rating" type="radio" value="5" required /><label for="review-star-5" title="5 stars">★</label>
+                <input id="review-star-4" name="rating" type="radio" value="4" /><label for="review-star-4" title="4 stars">★</label>
+                <input id="review-star-3" name="rating" type="radio" value="3" /><label for="review-star-3" title="3 stars">★</label>
+                <input id="review-star-2" name="rating" type="radio" value="2" /><label for="review-star-2" title="2 stars">★</label>
+                <input id="review-star-1" name="rating" type="radio" value="1" /><label for="review-star-1" title="1 star">★</label>
+              </div>
+            </fieldset>
+            <label for="review-name" data-en="Your name" data-hi="आपका नाम">Your name</label>
+            <input id="review-name" name="name" type="text" minlength="2" maxlength="80" required />
+            <label for="review-text" data-en="Your review" data-hi="आपकी समीक्षा">Your review</label>
+            <textarea id="review-text" name="text" rows="3" minlength="10" maxlength="1000" required></textarea>
+            <p class="review-status" id="review-status" role="status" aria-live="polite"></p>
+            <button class="button review-submit" id="review-submit" type="submit" data-en="Submit review" data-hi="समीक्षा भेजें">Submit review</button>
+          </form>
+        </div>
       </section>
 
       <section class="hours-section section-pad" id="hours">
@@ -418,6 +439,11 @@
         <button type="button" data-faq="appointment" data-en="Appointments" data-hi="अपॉइंटमेंट">Appointments</button>
         <button type="button" data-faq="services" data-en="Dental services" data-hi="डेंटल सेवाएँ">Dental services</button>
       </div>
+      <form class="chat-composer" id="chat-composer">
+        <label class="sr-only" for="chat-input" data-en="Ask a clinic question" data-hi="क्लिनिक से सवाल पूछें">Ask a clinic question</label>
+        <input id="chat-input" name="question" type="text" maxlength="300" autocomplete="off" placeholder="Ask about address, hours, booking..." />
+        <button type="submit" data-en="Send" data-hi="भेजें">Send</button>
+      </form>
       <footer class="chat-footer">
         <a href="tel:+919993350183" data-en="Call 099933 50183" data-hi="कॉल करें 099933 50183">Call 099933 50183</a>
         <a href="https://www.google.com/maps/search/?api=1&amp;query=A-17%2C%20Silicon%20City%2C%20Indore%2C%20Madhya%20Pradesh%20452012" target="_blank" rel="noreferrer" data-en="Directions ↗" data-hi="रास्ता देखें ↗">Directions ↗</a>

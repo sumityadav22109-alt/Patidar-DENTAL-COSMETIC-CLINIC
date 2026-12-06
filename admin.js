@@ -21,6 +21,7 @@ const refreshButton = document.querySelector("#refresh-events");
 const exportButton = document.querySelector("#export-events");
 const tableBody = document.querySelector("#events-table");
 const bookingsTableBody = document.querySelector("#bookings-table");
+const reviewsTableBody = document.querySelector("#reviews-table");
 const searchInput = document.querySelector("#booking-search");
 const statusFilter = document.querySelector("#booking-status-filter");
 const dateFrom = document.querySelector("#booking-date-from");
@@ -42,6 +43,8 @@ const faqLabels = {
 };
 const statuses = {
   new: { en: "New", hi: "नया" },
+  approved: { en: "Approved", hi: "मंज़ूर" },
+  denied: { en: "Denied", hi: "अस्वीकृत" },
   contacted: { en: "Contacted", hi: "संपर्क किया" },
   confirmed: { en: "Confirmed", hi: "पुष्टि हुई" },
   completed: { en: "Completed", hi: "पूरा हुआ" },
@@ -49,7 +52,9 @@ const statuses = {
   "no-show": { en: "No-show", hi: "नहीं आए" },
 };
 const allowedNextStatuses = {
-  new: ["contacted", "cancelled"],
+  new: ["approved", "denied", "contacted", "cancelled"],
+  approved: ["completed", "cancelled", "no-show"],
+  denied: [],
   contacted: ["confirmed", "cancelled"],
   confirmed: ["completed", "cancelled", "no-show"],
   completed: [],
@@ -178,6 +183,17 @@ async function loadDashboard() {
     );
     renderBookings();
     renderEvents();
+    if (!["localhost", "127.0.0.1"].includes(window.location.hostname)) {
+      try {
+        const reviewResult = await apiRequest("/api/reviews");
+        renderReviews(reviewResult.items || []);
+      } catch (error) {
+        console.warn("Could not load clinic reviews.", error);
+        renderReviews([]);
+      }
+    } else {
+      renderReviews([]);
+    }
     renderRetention();
     setStatus(dashboardStatus, "");
   } catch (error) {
@@ -190,6 +206,80 @@ async function loadDashboard() {
     setMessage(dashboardStatus, "loadError", "error");
   } finally {
     refreshButton.disabled = false;
+  }
+}
+
+function renderReviews(reviews) {
+  reviewsTableBody.replaceChildren();
+  if (!reviews.length) {
+    emptyRow(reviewsTableBody, bilingual("No submitted reviews.", "कोई समीक्षा नहीं मिली।"), 5);
+    return;
+  }
+  reviews.forEach((review) => {
+    const row = document.createElement("tr");
+    const actions = document.createElement("td");
+    const actionWrap = document.createElement("div");
+    actionWrap.className = "review-admin-actions";
+    if (review.status !== "approved") {
+      const approve = document.createElement("button");
+      approve.type = "button";
+      approve.className = "review-approve";
+      approve.textContent = bilingual("Approve", "मंज़ूर करें");
+      approve.addEventListener("click", () => moderateReview(review.id, "approved"));
+      actionWrap.append(approve);
+    }
+    if (review.status !== "denied") {
+      const deny = document.createElement("button");
+      deny.type = "button";
+      deny.className = "review-deny";
+      deny.textContent = bilingual("Deny", "अस्वीकार करें");
+      deny.addEventListener("click", () => moderateReview(review.id, "denied"));
+      actionWrap.append(deny);
+    }
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "review-deny";
+    remove.textContent = bilingual("Delete", "हटाएँ");
+    remove.addEventListener("click", () => deleteReview(review.id));
+    actionWrap.append(remove);
+    actions.append(actionWrap);
+    row.append(
+      makeCell(review.name),
+      makeCell(`${"★".repeat(Number(review.rating) || 0)}${"☆".repeat(5 - (Number(review.rating) || 0))}`),
+      makeCell(review.text),
+      makeCell(bilingual(
+        String(review.status || "pending"),
+        String(review.status || "pending"),
+      )),
+      actions,
+    );
+    reviewsTableBody.append(row);
+  });
+}
+
+async function moderateReview(id, status) {
+  try {
+    await apiRequest("/api/reviews", {
+      method: "PATCH",
+      body: JSON.stringify({ id, status }),
+    });
+    await loadDashboard();
+    setStatus(dashboardStatus, bilingual("Review updated.", "समीक्षा अपडेट हुई।"), "success");
+  } catch (error) {
+    console.error("Could not moderate review.", error);
+    setStatus(dashboardStatus, bilingual("Could not update this review.", "यह समीक्षा अपडेट नहीं हुई।"), "error");
+  }
+}
+
+async function deleteReview(id) {
+  if (!window.confirm(bilingual("Delete this review? This cannot be undone.", "यह समीक्षा हटाएँ? यह वापस नहीं होगी।"))) return;
+  try {
+    await apiRequest("/api/reviews", { method: "DELETE", body: JSON.stringify({ id }) });
+    await loadDashboard();
+    setStatus(dashboardStatus, bilingual("Review deleted.", "समीक्षा हटाई गई।"), "success");
+  } catch (error) {
+    console.error("Could not delete review.", error);
+    setStatus(dashboardStatus, bilingual("Could not delete this review.", "यह समीक्षा हटाई नहीं जा सकी।"), "error");
   }
 }
 
@@ -262,6 +352,22 @@ function renderBookings() {
       statusCell.append(statusSelect, notes, saveButton);
 
       const actionCell = document.createElement("td");
+      if (booking.status === "new") {
+        const decisions = document.createElement("div");
+        decisions.className = "booking-decisions";
+        const approveButton = document.createElement("button");
+        approveButton.type = "button";
+        approveButton.className = "booking-approve";
+        approveButton.textContent = bilingual("Approve", "मंज़ूर करें");
+        approveButton.addEventListener("click", () => setBookingDecision(booking, "approved"));
+        const denyButton = document.createElement("button");
+        denyButton.type = "button";
+        denyButton.className = "booking-deny";
+        denyButton.textContent = bilingual("Deny", "अस्वीकार करें");
+        denyButton.addEventListener("click", () => setBookingDecision(booking, "denied"));
+        decisions.append(approveButton, denyButton);
+        actionCell.append(decisions);
+      }
       const deleteButton = document.createElement("button");
       deleteButton.type = "button";
       deleteButton.className = "delete-event";
@@ -353,6 +459,30 @@ function renderEvents() {
     `${filtered.length} event${filtered.length === 1 ? "" : "s"} · Sorted newest first`,
     `${filtered.length} गतिविधियाँ · नई से पुरानी`,
   );
+}
+
+async function setBookingDecision(booking, status) {
+  if (status === "denied" && !window.confirm(bilingual(
+    `Deny appointment request ${booking.appointmentNumber}?`,
+    `अपॉइंटमेंट अनुरोध ${booking.appointmentNumber} अस्वीकार करें?`,
+  ))) return;
+  try {
+    await apiRequest("/api/bookings", {
+      method: "PATCH",
+      body: JSON.stringify({ id: booking.id, status, notes: booking.notes || "" }),
+    });
+    await loadDashboard();
+    setStatus(
+      dashboardStatus,
+      status === "approved"
+        ? bilingual("Booking approved.", "बुकिंग मंज़ूर हुई।")
+        : bilingual("Booking denied.", "बुकिंग अस्वीकार हुई।"),
+      "success",
+    );
+  } catch (error) {
+    console.error("Could not update appointment request.", error);
+    setStatus(dashboardStatus, bilingual("Could not save this decision.", "यह निर्णय सहेजा नहीं जा सका।"), "error");
+  }
 }
 
 async function updateBooking(booking, statusSelect, notes, button) {

@@ -102,6 +102,8 @@
               <select id="booking-status-filter">
                 <option value="" data-en="All statuses" data-hi="सभी स्थितियाँ">All statuses</option>
                 <option value="new" data-en="New" data-hi="नया">New</option>
+                <option value="approved" data-en="Approved" data-hi="मंज़ूर">Approved</option>
+                <option value="denied" data-en="Denied" data-hi="अस्वीकृत">Denied</option>
                 <option value="contacted" data-en="Contacted" data-hi="संपर्क किया">Contacted</option>
                 <option value="confirmed" data-en="Confirmed" data-hi="पुष्टि हुई">Confirmed</option>
                 <option value="completed" data-en="Completed" data-hi="पूरा हुआ">Completed</option>
@@ -150,6 +152,22 @@
           </div>
           <div class="retention-actions">
             <button class="button button-outline" id="cleanup-bookings" type="button" data-en="Delete requests past retention" data-hi="अवधि से पुराने अनुरोध हटाएँ">Delete requests past retention</button>
+          </div>
+        </section>
+
+        <section class="activity-card review-admin-card" aria-labelledby="reviews-title">
+          <div class="activity-header">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span><span data-en="PATIENT FEEDBACK" data-hi="मरीज़ की प्रतिक्रिया">PATIENT FEEDBACK</span></p>
+              <h2 id="reviews-title" data-en="Review moderation" data-hi="समीक्षा मॉडरेशन">Review moderation</h2>
+            </div>
+            <p class="activity-note" data-en="Only approved reviews appear on the public website." data-hi="सिर्फ मंज़ूर समीक्षाएँ सार्वजनिक वेबसाइट पर दिखेंगी।">Only approved reviews appear on the public website.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="review-admin-table">
+              <thead><tr><th data-en="PATIENT" data-hi="मरीज़">PATIENT</th><th data-en="RATING" data-hi="रेटिंग">RATING</th><th data-en="REVIEW" data-hi="समीक्षा">REVIEW</th><th data-en="STATUS" data-hi="स्थिति">STATUS</th><th><span class="sr-only" data-en="Actions" data-hi="कार्रवाई">Actions</span></th></tr></thead>
+              <tbody id="reviews-table"><tr><td class="empty-state" colspan="5" data-en="No reviews loaded." data-hi="कोई समीक्षा लोड नहीं हुई।">No reviews loaded.</td></tr></tbody>
+            </table>
           </div>
         </section>
 

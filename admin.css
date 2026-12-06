@@ -104,6 +104,16 @@
 .booking-notes { min-height: 52px; resize: vertical; }
 .booking-save-button { border: 0; padding: 4px 0; color: var(--ink); background: transparent; cursor: pointer; font-size: 9px; font-weight: 700; text-decoration: underline; }
 .booking-save-button:disabled { opacity: .6; }
+@media (max-width: 650px) {
+  .booking-table { min-width: 620px; }
+  .booking-table th:nth-child(4), .booking-table td:nth-child(4),
+  .booking-table th:nth-child(5), .booking-table td:nth-child(5),
+  .booking-table th:nth-child(7), .booking-table td:nth-child(7) { display: none; }
+}
+.booking-decisions { display: flex; gap: 7px; margin-bottom: 8px; }
+.booking-decisions button { border: 1px solid #ccd5ce; border-radius: 3px; padding: 6px 8px; cursor: pointer; font-size: 9px; font-weight: 700; }
+.booking-approve { color: #fff; background: var(--ink); }
+.booking-deny { color: #9f493b; background: #fff; }
 .new-request-banner { margin: 0 0 17px; border: 1px solid #d9e2d7; border-radius: 4px; padding: 13px 15px; color: var(--ink); background: #e9f0e8; font-size: 11px; font-weight: 700; }
 .table-controls { display: flex; align-items: center; justify-content: space-between; gap: 15px; border-top: 1px solid #eceee8; padding-right: 18px; }
 .table-controls .table-footer { border: 0; }
@@ -113,6 +123,12 @@
 .retention-card { margin-bottom: 22px; }
 .retention-actions { padding: 0 22px 18px; }
 .retention-actions .button { min-height: 38px; }
+.review-admin-card { margin-bottom: 22px; }
+.review-admin-table td:nth-child(3) { max-width: 380px; white-space: normal; }
+.review-admin-actions { display: flex; gap: 7px; }
+.review-admin-actions button { border: 1px solid #ccd5ce; border-radius: 3px; padding: 6px 8px; background: #fff; cursor: pointer; font-size: 9px; font-weight: 700; }
+.review-admin-actions .review-approve { color: #fff; border-color: var(--ink); background: var(--ink); }
+.review-admin-actions .review-deny { color: #9f493b; }
 .admin-login-card .admin-status { max-width: 340px; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -297,6 +297,9 @@ h2 { margin-bottom: 0; font-size: clamp(38px, 4vw, 50px); line-height: 1.12; }
 .chat-questions button { border: 1px solid #dce4da; border-radius: 20px; padding: 7px 10px; color: var(--ink); background: var(--white); cursor: pointer; font-size: 9px; transition: background .2s ease; }
 .chat-questions button:hover { background: var(--green-soft); }
 .chat-questions button:disabled { cursor: wait; opacity: .6; }
+.chat-composer { display: grid; flex: 0 0 auto; grid-template-columns: 1fr auto; gap: 7px; padding: 10px 14px; border-top: 1px solid #edeee8; }
+.chat-composer input { min-width: 0; border: 1px solid #dce4da; border-radius: 20px; padding: 8px 12px; color: var(--ink); background: #fff; font: 400 10px var(--sans); }
+.chat-composer button { border: 0; border-radius: 20px; padding: 8px 12px; color: var(--white); background: var(--ink); cursor: pointer; font-size: 9px; font-weight: 700; }
 .chat-footer { display: flex; flex: 0 0 auto; justify-content: space-between; gap: 10px; padding: 12px 15px; border-top: 1px solid #edeee8; }
 .chat-footer a { color: var(--ink); font-size: 10px; font-weight: 700; }
 .chat-status { min-height: 0; margin: 0; padding: 0 15px; color: #64736d; font-size: 9px; line-height: 1.5; }
@@ -463,6 +466,20 @@ h2 { margin-bottom: 0; font-size: clamp(38px, 4vw, 50px); line-height: 1.12; }
 .review-quote { padding: 15px; border: 1px solid #f8f7f239; color: #f8f7f2; }
 .review-quote blockquote { margin: 0 0 10px; font-family: var(--serif); font-size: 16px; }
 .review-quote p { margin: 0; color: #bdcbc4; font-size: 10px; }
+.review-form-wrap { display: flex; justify-content: flex-end; margin-top: 18px; }
+.review-form { width: min(100%, 390px); display: grid; gap: 8px; padding: 18px; border: 1px solid #f8f7f239; border-radius: 4px; background: #ffffff0d; }
+.review-form h3 { margin: 0 0 4px; color: var(--white); font-family: var(--serif); font-size: 20px; font-weight: 500; }
+.review-form label, .review-form legend { color: #d6dfd8; font-size: 10px; font-weight: 700; }
+.review-form input[type="text"], .review-form textarea { width: 100%; border: 1px solid #dfe5df; border-radius: 3px; padding: 9px 10px; color: var(--ink); background: #fff; font: 400 11px var(--sans); }
+.review-stars-field { border: 0; margin: 0; padding: 0; }
+.review-stars { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
+.review-stars input { position: absolute; opacity: 0; }
+.review-stars label { color: #8fa39a; cursor: pointer; font-size: 24px; line-height: 1; }
+.review-stars input:checked ~ label, .review-stars label:hover, .review-stars label:hover ~ label { color: #e5ba79; }
+.review-submit { min-height: 40px; justify-self: start; border: 0; }
+.review-status { min-height: 16px; margin: 0; color: #cfdbd4; font-size: 9px; }
+.review-status[data-state="error"] { color: #ffc1b7; }
+.review-status[data-state="success"] { color: #cbe2cb; }
 
 .hours-section { background: var(--white); }
 .hours-grid { display: grid; grid-template-columns: .9fr 1.1fr; align-items: start; gap: 65px; }

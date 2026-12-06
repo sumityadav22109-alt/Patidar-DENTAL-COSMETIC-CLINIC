@@ -4,6 +4,8 @@ import { escapeHtml, parseBody, sendJson } from "./_lib/http.js";
 
 const allowedStatuses = new Set([
   "new",
+  "approved",
+  "denied",
   "contacted",
   "confirmed",
   "completed",
@@ -11,7 +13,9 @@ const allowedStatuses = new Set([
   "no-show",
 ]);
 const statusTransitions = {
-  new: new Set(["contacted", "cancelled"]),
+  new: new Set(["approved", "denied", "contacted", "cancelled"]),
+  approved: new Set(["completed", "cancelled", "no-show"]),
+  denied: new Set(),
   contacted: new Set(["confirmed", "cancelled"]),
   confirmed: new Set(["completed", "cancelled", "no-show"]),
   completed: new Set(),

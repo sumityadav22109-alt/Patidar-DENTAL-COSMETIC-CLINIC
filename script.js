@@ -8,6 +8,11 @@ const chatPanel = document.querySelector("#clinic-chat");
 const chatClose = document.querySelector(".chat-close");
 const chatMessages = document.querySelector(".chat-messages");
 const chatStatus = document.querySelector(".chat-status");
+const chatComposer = document.querySelector("#chat-composer");
+const chatInput = document.querySelector("#chat-input");
+const reviewForm = document.querySelector("#review-form");
+const reviewStatus = document.querySelector("#review-status");
+const reviewSubmit = document.querySelector("#review-submit");
 const bookingForm = document.querySelector("#booking-form");
 const bookingStatus = document.querySelector("#booking-status");
 const bookingSubmit = document.querySelector("#booking-submit");
@@ -232,10 +237,34 @@ function renderDoctor() {
   photo.removeAttribute("role");
 }
 
-function renderReviews() {
+async function renderReviews() {
   const container = document.querySelector("#reviews-list");
   container.replaceChildren();
-  if (siteConfig.reviews.length === 0) {
+  let approvedReviews = [];
+  const isLocalPreview = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  if (!isLocalPreview) {
+    try {
+      const response = await fetch("/api/reviews", { headers: { Accept: "application/json" } });
+      if (response.ok) {
+        const payload = await response.json();
+        approvedReviews = Array.isArray(payload.items) ? payload.items : [];
+      }
+    } catch (error) {
+      console.warn("Could not load submitted clinic reviews.", error);
+    }
+  }
+
+  const reviews = [
+    ...siteConfig.reviews,
+    ...approvedReviews.map((review) => ({
+      quoteEn: review.text,
+      quoteHi: review.text,
+      authorEn: `${review.name} · ${"★".repeat(Number(review.rating) || 5)}`,
+      authorHi: `${review.name} · ${"★".repeat(Number(review.rating) || 5)}`,
+    })),
+  ];
+
+  if (reviews.length === 0) {
     const empty = document.createElement("p");
     empty.className = "review-placeholder";
     setBilingualText(
@@ -247,7 +276,7 @@ function renderReviews() {
     return;
   }
 
-  siteConfig.reviews.forEach((review) => {
+  reviews.forEach((review) => {
     const article = document.createElement("article");
     article.className = "review-quote";
     const quote = document.createElement("blockquote");
@@ -265,6 +294,22 @@ function renderGallery() {
   const placeholders = siteConfig.gallery.length
     ? siteConfig.gallery
     : [
+      {
+        kind: "stock",
+        src: "images/stock-smile-exam.jpg",
+        altEn: "Stock photo of a smiling model during a dental check",
+        altHi: "डेंटल जाँच के दौरान मुस्कुराते मॉडल की स्टॉक फ़ोटो",
+        labelEn: "Stock photo — model, not a clinic patient",
+        labelHi: "स्टॉक फ़ोटो — मॉडल, क्लिनिक का मरीज़ नहीं",
+      },
+      {
+        kind: "stock",
+        src: "images/stock-dental-consultation.jpg",
+        altEn: "Stock photo of a model speaking with a dental professional",
+        altHi: "डेंटल प्रोफेशनल से बात करते मॉडल की स्टॉक फ़ोटो",
+        labelEn: "Stock photo — model, not a clinic patient",
+        labelHi: "स्टॉक फ़ोटो — मॉडल, क्लिनिक का मरीज़ नहीं",
+      },
       { kind: "clinic", labelEn: "Clinic photo placeholder", labelHi: "क्लिनिक की फ़ोटो का स्थान" },
       { kind: "treatment", labelEn: "Treatment room placeholder", labelHi: "उपचार कक्ष की फ़ोटो का स्थान" },
       { kind: "before", labelEn: "Before treatment — patient consent required", labelHi: "उपचार से पहले — मरीज़ की सहमति आवश्यक" },
@@ -690,6 +735,49 @@ siteConfig.faqs.forEach((faq) => {
   chatFaqAnswers[faq.id] = { en: faq.answerEn, hi: faq.answerHi };
 });
 
+function getSmartChatAnswer(question) {
+  const text = question.toLowerCase();
+  const has = (...words) => words.some((word) => text.includes(word));
+
+  if (has("address", "location", "where", "directions", "direction", "पता", "कहां", "कहाँ", "रास्ता")) {
+    return chatFaqAnswers.location;
+  }
+  if (has("hour", "hours", "open", "opening", "timing", "समय", "खुल")) {
+    return chatFaqAnswers.hours;
+  }
+  if (has("appointment", "booking", "book", "schedule", "visit", "अपॉइंटमेंट", "बुक", "मुलाकात", "मुलाक़ात")) {
+    return chatFaqAnswers.appointment;
+  }
+  if (has("payment", "cash", "upi", "card", "bhugtan", "भुगतान")) {
+    return chatFaqAnswers.payment;
+  }
+  if (has("emergency", "pain", "bleeding", "दर्द", "इमरजेंसी", "खून")) {
+    return chatFaqAnswers.emergency;
+  }
+  if (has("fee", "cost", "price", "charge", "शुल्क", "कीमत", "पैसे")) {
+    return chatFaqAnswers["consultation-fee"];
+  }
+  if (has("root canal", "rct", "रूट कैनाल")) {
+    return { en: "Root canal treatment is available. Please share the symptoms by phone or include them in the appointment request.", hi: "रूट कैनाल उपचार उपलब्ध है। कृपया लक्षण फोन पर बताएं या अपॉइंटमेंट अनुरोध में लिखें।" };
+  }
+  if (has("braces", "aligner", "bryce", "ब्रेसेज़", "अलाइन")) {
+    return { en: "Braces and aligners are among the clinic services. An examination is needed to discuss the most suitable option.", hi: "क्लिनिक में ब्रेसेज़ और अलाइनर्स की सेवाएँ हैं। उपयुक्त विकल्प के लिए जाँच आवश्यक है।" };
+  }
+  if (has("whiten", "scaling", "cleaning", "implant", "filling", "सफेदी", "सफ़ेदी", "इम्प्लांट", "फिलिंग", "सफाई", "सफ़ाई")) {
+    return chatFaqAnswers.services;
+  }
+  if (has("phone", "call", "contact", "number", "फोन", "कॉल", "संपर्क", "नंबर")) {
+    return { en: `Call the clinic at ${siteConfig.contact.phoneDisplay}.`, hi: `क्लिनिक को ${siteConfig.contact.phoneDisplay} पर कॉल करें।` };
+  }
+  if (has("review", "rating", "rate", "समीक्षा", "रेटिंग")) {
+    return { en: "The clinic currently shows its Google rating and clinic-approved patient reviews below. You can also submit a review for moderation.", hi: "क्लिनिक नीचे उसकी Google रेटिंग और स्वीकृत मरीज़ समीक्षाएँ दिखाता है। आप मॉडरेशन के लिए नई समीक्षा भी भेज सकते हैं।" };
+  }
+  return {
+    en: "I can help with the clinic address, opening time, appointments, treatments, fees, payments, and emergencies. Please call the clinic for personal medical advice.",
+    hi: "मैं पता, खुलने का समय, अपॉइंटमेंट, उपचार, शुल्क, भुगतान और आपात स्थिति की जानकारी दे सकता हूँ। व्यक्तिगत मेडिकल सलाह के लिए क्लिनिक को कॉल करें।",
+  };
+}
+
 chatPanel.querySelectorAll("[data-faq]").forEach((button) => {
   button.addEventListener("click", async () => {
     if (button.disabled) return;
@@ -726,6 +814,68 @@ chatPanel.querySelectorAll("[data-faq]").forEach((button) => {
         });
     }
   });
+});
+
+chatComposer.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const question = chatInput.value.trim();
+  if (!question) return;
+  addChatMessage(
+    { en: question, hi: question },
+    currentLanguage,
+    "visitor-bubble",
+  );
+  const answer = getSmartChatAnswer(question);
+  addChatMessage(answer, currentLanguage, "assistant-bubble");
+  chatInput.value = "";
+  chatInput.focus();
+});
+
+reviewForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const formData = new FormData(reviewForm);
+  const name = String(formData.get("name") || "").trim();
+  const text = String(formData.get("text") || "").trim();
+  const rating = Number(formData.get("rating"));
+  if (name.length < 2 || text.length < 10 || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    setBilingualText(
+      reviewStatus,
+      "Choose a rating and enter your name and a review of at least 10 characters.",
+      "रेटिंग चुनें और कम से कम 10 अक्षरों में अपना नाम और समीक्षा लिखें।",
+    );
+    reviewStatus.dataset.state = "error";
+    return;
+  }
+
+  reviewSubmit.disabled = true;
+  setBilingualText(reviewStatus, "Submitting your review…", "आपकी समीक्षा भेजी जा रही है…");
+  reviewStatus.dataset.state = "saving";
+  try {
+    const response = await fetch("/api/reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, text, rating }),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || "Review could not be submitted.");
+    reviewForm.reset();
+    setBilingualText(
+      reviewStatus,
+      "Thank you. Your review is awaiting clinic approval.",
+      "धन्यवाद। आपकी समीक्षा क्लिनिक की मंज़ूरी की प्रतीक्षा में है।",
+    );
+    reviewStatus.dataset.state = "success";
+  } catch (error) {
+    console.error("Could not submit clinic review.", error);
+    setBilingualText(
+      reviewStatus,
+      "The review could not be submitted. Please try again.",
+      "समीक्षा भेजी नहीं जा सकी। कृपया दोबारा कोशिश करें।",
+    );
+    reviewStatus.dataset.state = "error";
+  } finally {
+    reviewSubmit.disabled = false;
+  }
 });
 
 chatPanel.addEventListener("keydown", (event) => {

@@ -29,6 +29,14 @@ test("language switch changes the page language and treatment labels", async ({ 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
+test("gallery labels stock photos as models, not clinic patients", async ({ page }) => {
+  await page.goto("/index.html");
+  await expect(page.locator("#gallery-grid img[src='images/stock-smile-exam.jpg']"))
+    .toHaveAttribute("alt", "Stock photo of a smiling model during a dental check");
+  await expect(page.locator("#gallery-grid")).toContainText("Stock photo — model, not a clinic patient");
+  await expect(page.locator("#gallery-grid img[src='images/stock-dental-consultation.jpg']")).toBeVisible();
+});
+
 test("appointment form shows inline validation for invalid Indian mobile numbers", async ({ page }) => {
   await page.goto("/index.html");
   await page.locator("#booking-name").fill("Test Patient");
